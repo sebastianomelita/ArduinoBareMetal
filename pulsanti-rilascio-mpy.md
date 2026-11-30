@@ -40,14 +40,17 @@ Al posto di `millis()` si usa `time.ticks_ms()`, e le differenze di tempo si cal
 </p>
 
 Il programma usa due variabili:
-- `t0`, l'istante dell'**ultima** lettura "premuto";
-- `premutoRecente`, vera se c'è stata una lettura "premuto" **negli ultimi 50 ms**. Diventa vera alla
-  prima lettura "premuto" (ed è lì che parte la callback della pressione), resta vera finché le letture
-  "premuto" continuano ad arrivare, anche separate da rimbalzi o da buchi brevi, e torna falsa solo
-  dopo 50 ms senza letture "premuto" (ed è lì che parte la callback del rilascio). Non vuol dire
-  "premuto adesso": durante un rimbalzo o un buco il pin può leggere "rilasciato" mentre
-  `premutoRecente` è ancora vera. Chi conosce i PLC la riconosce: è l'uscita di un **timer TOF**
-  (ritardo alla disattivazione) da 50 ms con il pin come ingresso.
+- `pressioneIniziata`, vera dall'**inizio** della pressione finché la sua **fine** non è confermata.
+  Diventa vera alla prima lettura "premuto" (ed è lì che parte la callback della pressione) e torna
+  falsa quando sono passati 50 ms dall'ultima lettura "premuto" (ed è lì che parte la callback del
+  rilascio). Non vuol dire "premuto adesso": durante un rimbalzo o un buco il pin può leggere
+  "rilasciato" mentre la pressione è ancora considerata in corso;
+- `finePressione`, l'istante dell'**ultima** lettura "premuto", cioè la fine della pressione **per
+  ora**: ogni nuova lettura "premuto" (anche un rimbalzo) la sposta in avanti. Quando sono passati
+  50 ms senza spostarla, è la fine vera.
+
+Chi conosce i PLC riconosce in `pressioneIniziata` l'uscita di un **timer TOF** (ritardo alla
+disattivazione) da 50 ms con il pin come ingresso.
 
 Con il pull-up il comportamento è identico con i livelli invertiti: il pulsante premuto legge 0, la pressione è un fronte di discesa e il rilascio un fronte di salita.
 
@@ -66,8 +69,8 @@ import time
 P1  = Pin(12, Pin.IN)   # pull-down esterno
 LED = Pin(13, Pin.OUT)
 stato = False
-t0 = 0
-premutoRecente = False
+finePressione = 0
+pressioneIniziata = False
 
 def doOnRise():
     # PRESSIONE (fronte di salita):
@@ -87,13 +90,13 @@ def doOnFall():
 
 while True:
     if P1.value():              # premuto
-        if not premutoRecente:
-            premutoRecente = True
+        if not pressioneIniziata:
+            pressioneIniziata = True
             doOnRise()
-        t0 = time.ticks_ms()
-    elif premutoRecente and time.ticks_diff(
-            time.ticks_ms(), t0) > 50:
-        premutoRecente = False
+        finePressione = time.ticks_ms()
+    elif pressioneIniziata and time.ticks_diff(
+            time.ticks_ms(), finePressione) > 50:
+        pressioneIniziata = False
         doOnFall()
 ```
 
@@ -107,8 +110,8 @@ import time
 P1  = Pin(12, Pin.IN, Pin.PULL_UP)  # pull-up interno
 LED = Pin(13, Pin.OUT)
 stato = False
-t0 = 0
-premutoRecente = False
+finePressione = 0
+pressioneIniziata = False
 
 def doOnFall():
     # PRESSIONE (fronte di discesa):
@@ -128,13 +131,13 @@ def doOnRise():
 
 while True:
     if not P1.value():          # premuto
-        if not premutoRecente:
-            premutoRecente = True
+        if not pressioneIniziata:
+            pressioneIniziata = True
             doOnFall()
-        t0 = time.ticks_ms()
-    elif premutoRecente and time.ticks_diff(
-            time.ticks_ms(), t0) > 50:
-        premutoRecente = False
+        finePressione = time.ticks_ms()
+    elif pressioneIniziata and time.ticks_diff(
+            time.ticks_ms(), finePressione) > 50:
+        pressioneIniziata = False
         doOnRise()
 ```
 
@@ -142,7 +145,7 @@ while True:
 </tr>
 </table>
 
-`t0` si aggiorna a ogni lettura "premuto": un rimbalzo al rilascio azzera il conteggio
+`finePressione` si aggiorna a ogni lettura "premuto": un rimbalzo al rilascio azzera il conteggio
 e non produce un falso fronte.
 
 ## 2. Versione con schedulatore non bloccante
@@ -757,8 +760,8 @@ while True:
 
 Il secondo argomento è la condizione "pulsante rilasciato", cioè `not premutoOra`.
 `premutoOra` è la lettura di questo giro, grezza: durante un rimbalzo o un buco può valere
-"rilasciato" anche se la pressione non è finita. Il ruolo di `premutoRecente` della versione 1
-(una lettura "premuto" negli ultimi 50 ms) lo svolge qui `debt.timerState`.
+"rilasciato" anche se la pressione non è finita. Il ruolo di `pressioneIniziata` della versione 1
+(pressione iniziata, fine non ancora confermata) lo svolge qui `debt.timerState`.
 `waitUntilNB()` della versione corretta di `urutils.py` fa ripartire il timer a ogni chiamata
 con la condizione falsa, cioè a ogni lettura "premuto": scatta solo dopo 50 ms di pulsante
 rilasciato senza interruzioni, quindi i rimbalzi del rilascio vengono ignorati.

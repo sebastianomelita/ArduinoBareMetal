@@ -30,7 +30,7 @@ caso e 2000 spike di 3 ms a pulsante rilasciato:
 
 | Tecnica | Buco: pressione spezzata | Spike: clic falso | Errore sulla durata |
 | --- | --- | --- | --- |
-| ticks_ms(), pressione subito e rilascio confermato ([pulsanti-rilascio-mpy.md, sez. 1](pulsanti-rilascio-mpy.md)) | mai | sempre | nessuno, se si usa `ticks_diff(t0, tPress)` |
+| ticks_ms(), pressione subito e rilascio confermato ([pulsanti-rilascio-mpy.md, sez. 1](pulsanti-rilascio-mpy.md)) | mai | sempre | nessuno, se si usa `ticks_diff(finePressione, inizioPressione)` |
 | livello stabile con `changed()` ([pulsanti-rilascio-mpy.md, sez. 3](pulsanti-rilascio-mpy.md)) | mai | mai | nessuno: pressione e rilascio sono ritardati tutti e due di 50 ms |
 | schedulatore, una lettura ogni 50 ms | 6% (buco/TBASE) | 6% | fino a 50 ms in più o in meno |
 | lockout senza conferma | il buco diventa un rilascio anticipato | sempre | grande: una pressione lunga può diventare breve |
@@ -55,16 +55,16 @@ Le conclusioni:
 
 Servono due istanti:
 
-- `tPress`, salvato in `doOnRise()`: l'**inizio** della pressione;
-- `t0`, aggiornato a **ogni** lettura alta dal debounce: l'**ultimo** istante in cui il pulsante
+- `inizioPressione`, salvato in `doOnRise()`: l'**inizio** della pressione;
+- `finePressione`, aggiornato a **ogni** lettura alta dal debounce: l'**ultimo** istante in cui il pulsante
   era premuto.
 
-Al rilascio confermato, in `doOnFall()`, la durata è `time.ticks_diff(t0, tPress)`. Non si usa
-il tempo attuale `time.ticks_ms()` al posto di `t0`, perché `doOnFall()` viene chiamata 50 ms dopo il rilascio vero: la durata
+Al rilascio confermato, in `doOnFall()`, la durata è `time.ticks_diff(finePressione, inizioPressione)`. Non si usa
+il tempo attuale `time.ticks_ms()` al posto di `finePressione`, perché `doOnFall()` viene chiamata 50 ms dopo il rilascio vero: la durata
 risulterebbe più lunga di 50 ms, e una pressione di 960 ms verrebbe presa per lunga.
 
 <p align="center">
-  <img src="img/pressioni-breve-lunga.png" alt="Diagramma temporale di una pressione breve e di una pressione lunga: la durata è t0 - tPress e la decisione si prende al rilascio confermato" width="900">
+  <img src="img/pressioni-breve-lunga.png" alt="Diagramma temporale di una pressione breve e di una pressione lunga: la durata è finePressione - inizioPressione e la decisione si prende al rilascio confermato" width="900">
 </p>
 
 La decisione si prende **al rilascio** perché solo allora si sa quanto è durata la pressione:
@@ -97,9 +97,9 @@ TDEB   = 50                         # ms di livello basso per confermare il rila
 TLUNGA = 1000                       # soglia fra pressione breve e lunga
 LIVELLI = (40, 120, 255)            # tre luminosità (0..255)
 
-premutoRecente = False                      # lettura "premuto" negli ultimi 50 ms
-t0 = 0                              # ultima lettura "premuto"
-tPress = 0                          # istante della pressione
+pressioneIniziata = False                      # pressione iniziata, fine non ancora confermata
+finePressione = 0                              # ultima lettura "premuto"
+inizioPressione = 0                          # istante della pressione
 accesa = False                      # la lampada è accesa?
 livello = 2                         # indice della luminosità: parte dalla massima
 
@@ -109,13 +109,13 @@ def aggiornaLuce():
 
 def doOnRise():
     # PRESSIONE: si ricorda solo quando è cominciata
-    global tPress
-    tPress = time.ticks_ms()
+    global inizioPressione
+    inizioPressione = time.ticks_ms()
 
 def doOnFall():
     # RILASCIO: si misura la durata e si sceglie il comando
     global livello, accesa
-    durata = time.ticks_diff(t0, tPress)    # ultima lettura "premuto" - inizio
+    durata = time.ticks_diff(finePressione, inizioPressione)    # ultima lettura "premuto" - inizio
     if durata >= TLUNGA:
         livello = (livello + 1) % 3         # LUNGA: luminosità successiva
         accesa = True                       # (e la lampada si accende)
@@ -126,12 +126,12 @@ def doOnFall():
 aggiornaLuce()
 while True:
     if P1.value():
-        if not premutoRecente:                      # prima lettura alta: pressione
-            premutoRecente = True
+        if not pressioneIniziata:                      # prima lettura alta: pressione
+            pressioneIniziata = True
             doOnRise()
-        t0 = time.ticks_ms()                # a ogni lettura alta il timer riparte
-    elif premutoRecente and time.ticks_diff(time.ticks_ms(), t0) > TDEB:
-        premutoRecente = False                      # basso da più di 50 ms: rilascio
+        finePressione = time.ticks_ms()                # a ogni lettura alta il timer riparte
+    elif pressioneIniziata and time.ticks_diff(time.ticks_ms(), finePressione) > TDEB:
+        pressioneIniziata = False                      # basso da più di 50 ms: rilascio
         doOnFall()
 ```
 
@@ -144,13 +144,13 @@ e la soglia è esatta (1000 ms è lunga, 990 ms è breve).
 ```python
     if changed():                         # nuovo livello fermo da più di 50 ms
         if val00 == 1:
-            tPress = time.ticks_ms()      # pressione confermata
+            inizioPressione = time.ticks_ms()      # pressione confermata
         else:
-            durata = time.ticks_diff(time.ticks_ms(), tPress)   # rilascio confermato
+            durata = time.ticks_diff(time.ticks_ms(), inizioPressione)   # rilascio confermato
             # ... stessa scelta fra breve e lunga
 ```
 
-Qui `time.ticks_diff(time.ticks_ms(), tPress)` va bene: pressione e rilascio arrivano tutti e due 50 ms dopo quelli veri,
+Qui `time.ticks_diff(time.ticks_ms(), inizioPressione)` va bene: pressione e rilascio arrivano tutti e due 50 ms dopo quelli veri,
 quindi la differenza è la durata vera.
 
 ## 3. Pressione lunga riconosciuta mentre il pulsante è premuto
@@ -165,7 +165,7 @@ clic.
 Si aggiunge un **secondo compito** nel ciclo principale, che guarda la pressione in corso:
 
 ```python
-if premutoRecente and time.ticks_diff(t0, tPress) >= TLUNGA:   # premuto da almeno TLUNGA
+if pressioneIniziata and time.ticks_diff(finePressione, inizioPressione) >= TLUNGA:   # premuto da almeno TLUNGA
     ...
 ```
 
@@ -203,9 +203,9 @@ TPASSO = 50                         # durante la pressione lunga: un passo ogni 
 PASSO  = 5                          # quanto cambia la luminosità a ogni passo
 LUMMIN = 10                         # luminosità minima (sotto si spegnerebbe)
 
-premutoRecente = False                      # lettura "premuto" negli ultimi 50 ms
-t0 = 0                              # ultima lettura "premuto"
-tPress = 0                          # istante della pressione
+pressioneIniziata = False                      # pressione iniziata, fine non ancora confermata
+finePressione = 0                              # ultima lettura "premuto"
+inizioPressione = 0                          # istante della pressione
 lunga = False                       # questa pressione è già diventata lunga?
 tPasso = 0                          # istante dell'ultimo passo di regolazione
 accesa = False
@@ -226,8 +226,8 @@ def regola():
 
 def doOnRise():
     # PRESSIONE: nuova pressione, ancora breve
-    global tPress, lunga
-    tPress = time.ticks_ms()
+    global inizioPressione, lunga
+    inizioPressione = time.ticks_ms()
     lunga = False
 
 def doOnFall():
@@ -243,16 +243,16 @@ aggiornaLuce()
 while True:
     # --- compito 1: il pulsante
     if P1.value():
-        if not premutoRecente:
-            premutoRecente = True
+        if not pressioneIniziata:
+            pressioneIniziata = True
             doOnRise()
-        t0 = time.ticks_ms()
-    elif premutoRecente and time.ticks_diff(time.ticks_ms(), t0) > TDEB:
-        premutoRecente = False
+        finePressione = time.ticks_ms()
+    elif pressioneIniziata and time.ticks_diff(time.ticks_ms(), finePressione) > TDEB:
+        pressioneIniziata = False
         doOnFall()
 
     # --- compito 2: la pressione lunga, mentre il pulsante è ancora premuto
-    if premutoRecente and time.ticks_diff(t0, tPress) >= TLUNGA:     # premuto da almeno TLUNGA
+    if pressioneIniziata and time.ticks_diff(finePressione, inizioPressione) >= TLUNGA:     # premuto da almeno TLUNGA
         if not lunga:                       # appena diventata lunga: una volta sola
             lunga = True
             accesa = True                   # si regola sempre una lampada accesa
@@ -263,7 +263,7 @@ while True:
             regola()
 ```
 
-Perché `ticks_diff(t0, tPress)` anche qui, e non il tempo attuale? Durante un buco del contatto `t0` resta
+Perché `ticks_diff(finePressione, inizioPressione)` anche qui, e non il tempo attuale? Durante un buco del contatto `finePressione` resta
 fermo, quindi la pressione non "invecchia" mentre il contatto è aperto. Per la stessa ragione, se
 il buco dura più di 50 ms, il debounce conferma un rilascio vero: la regolazione si ferma, come
 deve.
@@ -290,12 +290,12 @@ Le variabili sono due:
 La fine della sequenza si controlla in un compito separato del ciclo principale:
 
 ```python
-if clic > 0 and not premutoRecente and time.ticks_diff(time.ticks_ms(), tRil) > TCLICK:
+if clic > 0 and not pressioneIniziata and time.ticks_diff(time.ticks_ms(), tRil) > TCLICK:
     comando(clic)      # nessun nuovo clic da TCLICK ms: sequenza finita
     clic = 0
 ```
 
-La condizione `!premutoRecente` serve se il pulsante è di nuovo premuto: la sequenza non è finita, anche se
+La condizione `!pressioneIniziata` serve se il pulsante è di nuovo premuto: la sequenza non è finita, anche se
 il rilascio precedente è lontano.
 
 **Il prezzo: il clic singolo arriva in ritardo.** Dopo un clic il programma non può sapere se ne
@@ -328,8 +328,8 @@ LED = Pin(13, Pin.OUT)
 TDEB   = 50                         # ms di livello basso per confermare il rilascio
 TCLICK = 400                        # pausa massima fra due clic della stessa sequenza
 
-premutoRecente = False                      # lettura "premuto" negli ultimi 50 ms
-t0 = 0                              # ultima lettura "premuto"
+pressioneIniziata = False                      # pressione iniziata, fine non ancora confermata
+finePressione = 0                              # ultima lettura "premuto"
 clic = 0                            # clic contati nella sequenza in corso
 tRil = 0                            # istante dell'ultimo rilascio
 modo = 0                            # 0 spento, 1 acceso fisso, 2 lampeggio lento, 3 veloce
@@ -359,16 +359,16 @@ def comando(n):
 while True:
     # --- compito 1: il pulsante
     if P1.value():
-        if not premutoRecente:
-            premutoRecente = True
+        if not pressioneIniziata:
+            pressioneIniziata = True
             doOnRise()
-        t0 = time.ticks_ms()
-    elif premutoRecente and time.ticks_diff(time.ticks_ms(), t0) > TDEB:
-        premutoRecente = False
+        finePressione = time.ticks_ms()
+    elif pressioneIniziata and time.ticks_diff(time.ticks_ms(), finePressione) > TDEB:
+        pressioneIniziata = False
         doOnFall()
 
     # --- compito 2: fine della sequenza di clic
-    if clic > 0 and not premutoRecente and time.ticks_diff(time.ticks_ms(), tRil) > TCLICK:
+    if clic > 0 and not pressioneIniziata and time.ticks_diff(time.ticks_ms(), tRil) > TCLICK:
         comando(clic)               # nessun nuovo clic da TCLICK ms: sequenza finita
         clic = 0
 
@@ -405,8 +405,8 @@ Le regole sono quelle viste:
 
 | | Breve / lunga al rilascio | Lunga mentre è premuto | Conteggio dei clic |
 | --- | --- | --- | --- |
-| Variabili | `tPress` | `tPress`, `lunga`, `tPasso` | `clic`, `tRil` |
-| Misura | `ticks_diff(t0, tPress)` in `doOnFall()` | `ticks_diff(t0, tPress)` nel ciclo, con il pulsante premuto | `ticks_diff(ticks_ms(), tRil)` nel ciclo, con il pulsante rilasciato |
+| Variabili | `inizioPressione` | `inizioPressione`, `lunga`, `tPasso` | `clic`, `tRil` |
+| Misura | `ticks_diff(finePressione, inizioPressione)` in `doOnFall()` | `ticks_diff(finePressione, inizioPressione)` nel ciclo, con il pulsante premuto | `ticks_diff(ticks_ms(), tRil)` nel ciclo, con il pulsante rilasciato |
 | Quando agisce | al rilascio | appena superata la soglia, poi a ogni passo | `TCLICK` dopo l'ultimo clic |
 | Tempi tipici | `TLUNGA` 0,5-1 s | `TLUNGA` 0,4-1 s, passo 50-100 ms | `TCLICK` 300-500 ms |
 | Debounce | ticks_ms() con rilascio confermato; `changed()` se disturbato | come a sinistra | come a sinistra, ma con gli spike meglio `changed()` |

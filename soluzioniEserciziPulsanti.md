@@ -33,7 +33,7 @@ const byte LED_ROSSO  = 9;   // molto zucchero
 byte val0  = LOW;        // ultima lettura
 byte val00 = LOW;        // livello accettato
 unsigned long last = 0;  // istante dell'ultima variazione
-unsigned long tPress = 0;  // istante della pressione confermata
+unsigned long inizioPressione = 0;  // istante della pressione confermata
 
 void fascia(byte verde, byte giallo, byte rosso) {
   digitalWrite(LED_VERDE, verde);
@@ -57,7 +57,7 @@ bool changed() {
 
 void doOnRise() {
   // PRESSIONE confermata: si registra l'istante
-  tPress = millis();
+  inizioPressione = millis();
   digitalWrite(LED, HIGH);
   fascia(LOW, LOW, LOW);   // nuova misura: fasce spente
 }
@@ -65,7 +65,7 @@ void doOnRise() {
 void doOnFall() {
   // RILASCIO confermato: durata e fascia
   digitalWrite(LED, LOW);
-  unsigned long durata = millis() - tPress;
+  unsigned long durata = millis() - inizioPressione;
   Serial.print("Durata: ");
   Serial.print(durata);
   Serial.print(" ms, ");
@@ -130,14 +130,14 @@ durata dei rimbalzi. Con `changed()` non serve nessuna correzione.
 **6. Facoltativa: LED lampeggiante durante la pressione.** Il lampeggio usa un secondo tempo,
 `tBlink`, e una variabile per lo stato del LED. Non si legge il pin di uscita, perché su ESP32 un pin
 configurato come `OUTPUT` letto con `digitalRead()` restituisce sempre 0. La misura non cambia,
-perché `tPress` è registrato solo in `doOnRise()`.
+perché `inizioPressione` è registrato solo in `doOnRise()`.
 
 ```cpp
 unsigned long tBlink = 0;
 bool ledAcceso = false;
 
 void doOnRise() {
-  tPress = millis();
+  inizioPressione = millis();
   tBlink = millis();
   ledAcceso = true;
   digitalWrite(LED, HIGH);
@@ -192,7 +192,7 @@ const int CAPIENZA = 10;
 byte val0  = LOW;        // ultima lettura
 byte val00 = LOW;        // livello accettato
 unsigned long last = 0;  // istante dell'ultima variazione
-unsigned long tPress = 0;
+unsigned long inizioPressione = 0;
 int persone = 0;
 
 bool changed() {
@@ -214,12 +214,12 @@ void aggiornaLed() {
 
 void doOnRise() {
   // PRESSIONE confermata: serve solo a misurare la durata
-  tPress = millis();
+  inizioPressione = millis();
 }
 
 void doOnFall() {
   // RILASCIO confermato: azzeramento o conteggio
-  if (millis() - tPress > 2000) {
+  if (millis() - inizioPressione > 2000) {
     persone = 0;             // pressione lunga: azzera
   } else if (persone < CAPIENZA) {
     persone++;               // pressione breve: un ingresso
@@ -290,7 +290,7 @@ const byte LED_ROSSO = 12;
 const int CAPIENZA = 10;
 Debouncer entrata(LOW);   // un oggetto per pulsante
 Debouncer uscita(LOW);
-unsigned long tPress = 0;
+unsigned long inizioPressione = 0;
 int persone = 0;
 
 void aggiornaLed() {
@@ -312,9 +312,9 @@ void setup() {
 void loop() {
   if (entrata.changed(P1, 50)) {
     if (entrata.val00 == HIGH) {
-      tPress = millis();          // pressione
+      inizioPressione = millis();          // pressione
     } else {                      // rilascio
-      if (millis() - tPress > 2000) {
+      if (millis() - inizioPressione > 2000) {
         persone = 0;
       } else if (persone < CAPIENZA) {
         persone++;

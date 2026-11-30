@@ -85,7 +85,7 @@ LED = Pin(13, Pin.OUT)
 stato = False
 segnale = False  # dal gestore
 tFronte = 0      # ultimo fronte
-premutoRecente = False   # pressione in corso
+pressioneIniziata = False   # pressione in corso
 
 def doOnRise():
     # PRESSIONE (fronte di salita):
@@ -114,13 +114,13 @@ P1.irq(trigger=Pin.IRQ_RISING |
        handler=isrChange)
 
 while True:
-    if segnale and not premutoRecente:
-        premutoRecente = True     # pressione
+    if segnale and not pressioneIniziata:
+        pressioneIniziata = True     # pressione
         doOnRise()
-    if premutoRecente and not P1.value() and \
+    if pressioneIniziata and not P1.value() and \
        time.ticks_diff(time.ticks_ms(),
                        tFronte) > 50:
-        premutoRecente = False    # rilascio
+        pressioneIniziata = False    # rilascio
         segnale = False
         doOnFall()
     # qui altri compiti, anche lenti
@@ -138,7 +138,7 @@ LED = Pin(13, Pin.OUT)
 stato = False
 segnale = False  # dal gestore
 tFronte = 0      # ultimo fronte
-premutoRecente = False   # pressione in corso
+pressioneIniziata = False   # pressione in corso
 
 def doOnFall():
     # PRESSIONE (fronte di discesa):
@@ -167,13 +167,13 @@ P1.irq(trigger=Pin.IRQ_RISING |
        handler=isrChange)
 
 while True:
-    if segnale and not premutoRecente:
-        premutoRecente = True     # pressione
+    if segnale and not pressioneIniziata:
+        pressioneIniziata = True     # pressione
         doOnFall()
-    if premutoRecente and P1.value() and \
+    if pressioneIniziata and P1.value() and \
        time.ticks_diff(time.ticks_ms(),
                        tFronte) > 50:
-        premutoRecente = False    # rilascio
+        pressioneIniziata = False    # rilascio
         segnale = False
         doOnRise()
     # qui altri compiti, anche lenti

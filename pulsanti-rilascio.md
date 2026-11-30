@@ -33,14 +33,17 @@ al rilascio (qui, come esempio, un toggle del LED).
 </p>
 
 Il programma usa due variabili:
-- `t0`, l'istante dell'**ultima** lettura "premuto";
-- `premutoRecente`, vera se c'è stata una lettura "premuto" **negli ultimi 50 ms**. Diventa vera alla
-  prima lettura "premuto" (ed è lì che parte la callback della pressione), resta vera finché le letture
-  "premuto" continuano ad arrivare, anche separate da rimbalzi o da buchi brevi, e torna falsa solo
-  dopo 50 ms senza letture "premuto" (ed è lì che parte la callback del rilascio). Non vuol dire
-  "premuto adesso": durante un rimbalzo o un buco il pin può leggere "rilasciato" mentre
-  `premutoRecente` è ancora vera. Chi conosce i PLC la riconosce: è l'uscita di un **timer TOF**
-  (ritardo alla disattivazione) da 50 ms con il pin come ingresso.
+- `pressioneIniziata`, vera dall'**inizio** della pressione finché la sua **fine** non è confermata.
+  Diventa vera alla prima lettura "premuto" (ed è lì che parte la callback della pressione) e torna
+  falsa quando sono passati 50 ms dall'ultima lettura "premuto" (ed è lì che parte la callback del
+  rilascio). Non vuol dire "premuto adesso": durante un rimbalzo o un buco il pin può leggere
+  "rilasciato" mentre la pressione è ancora considerata in corso;
+- `finePressione`, l'istante dell'**ultima** lettura "premuto", cioè la fine della pressione **per
+  ora**: ogni nuova lettura "premuto" (anche un rimbalzo) la sposta in avanti. Quando sono passati
+  50 ms senza spostarla, è la fine vera.
+
+Chi conosce i PLC riconosce in `pressioneIniziata` l'uscita di un **timer TOF** (ritardo alla
+disattivazione) da 50 ms con il pin come ingresso.
 
 Con il pull-up il comportamento è identico con i livelli invertiti: il pulsante premuto legge LOW, la pressione è un fronte di discesa e il rilascio un fronte di salita.
 
@@ -56,8 +59,8 @@ Con il pull-up il comportamento è identico con i livelli invertiti: il pulsante
 const byte P1  = 2;
 const byte LED = 13;
 bool stato = LOW;
-unsigned long t0 = 0;
-bool premutoRecente = false;
+unsigned long finePressione = 0;
+bool pressioneIniziata = false;
 
 void doOnRise() {
   // PRESSIONE (fronte di salita):
@@ -82,14 +85,14 @@ void setup() {
 
 void loop() {
   if (digitalRead(P1) == HIGH) {
-    if (!premutoRecente) {
-      premutoRecente = true;
+    if (!pressioneIniziata) {
+      pressioneIniziata = true;
       doOnRise();
     }
-    t0 = millis();
-  } else if (premutoRecente &&
-             millis() - t0 > 50) {
-    premutoRecente = false;
+    finePressione = millis();
+  } else if (pressioneIniziata &&
+             millis() - finePressione > 50) {
+    pressioneIniziata = false;
     doOnFall();
   }
 }
@@ -102,8 +105,8 @@ void loop() {
 const byte P1  = 2;
 const byte LED = 13;
 bool stato = LOW;
-unsigned long t0 = 0;
-bool premutoRecente = false;
+unsigned long finePressione = 0;
+bool pressioneIniziata = false;
 
 void doOnFall() {
   // PRESSIONE (fronte di discesa):
@@ -128,14 +131,14 @@ void setup() {
 
 void loop() {
   if (digitalRead(P1) == LOW) {
-    if (!premutoRecente) {
-      premutoRecente = true;
+    if (!pressioneIniziata) {
+      pressioneIniziata = true;
       doOnFall();
     }
-    t0 = millis();
-  } else if (premutoRecente &&
-             millis() - t0 > 50) {
-    premutoRecente = false;
+    finePressione = millis();
+  } else if (pressioneIniziata &&
+             millis() - finePressione > 50) {
+    pressioneIniziata = false;
     doOnRise();
   }
 }
@@ -145,7 +148,7 @@ void loop() {
 </tr>
 </table>
 
-`t0` si aggiorna a ogni lettura "premuto": un rimbalzo al rilascio azzera il conteggio
+`finePressione` si aggiorna a ogni lettura "premuto": un rimbalzo al rilascio azzera il conteggio
 e non produce un falso fronte.
 
 ## 2. Versione con schedulatore non bloccante
@@ -823,8 +826,8 @@ void loop() {
 
 Il secondo argomento è la condizione "pulsante rilasciato", cioè `!premutoOra`.
 `premutoOra` è la lettura di questo giro, grezza: durante un rimbalzo o un buco può valere
-"rilasciato" anche se la pressione non è finita. Il ruolo di `premutoRecente` della versione 1
-(una lettura "premuto" negli ultimi 50 ms) lo svolge qui `debt.timerState`.
+"rilasciato" anche se la pressione non è finita. Il ruolo di `pressioneIniziata` della versione 1
+(pressione iniziata, fine non ancora confermata) lo svolge qui `debt.timerState`.
 `waitUntilNB()` di `urutils.h` fa ripartire il timer a ogni chiamata con la condizione falsa,
 cioè a ogni lettura "premuto": scatta solo dopo 50 ms di pulsante rilasciato senza
 interruzioni, quindi i rimbalzi del rilascio vengono ignorati. Non serve chiamare `debt.reset()`
@@ -941,7 +944,7 @@ void loop() {
 
 **Il limite di fondo, comune a tutte le tecniche.** Ogni antirimbalzo stabilisce un tempo minimo, ad esempio 50 msec, oltre il quale un'apertura del contatto viene considerata un rilascio vero. Un disturbo che apre il contatto per più di quel tempo non si distingue da un rilascio breve: vale per il polling, per lo schedulatore e per gli interrupt. Nel seguito si dà per scontato che questo limite sia superato scegliendo un tempo adatto alla qualità del pulsante: abbastanza lungo da coprire i suoi rimbalzi e i suoi disturbi, abbastanza corto da non perdere le pressioni rapide.
 
-**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```t0 = millis()``` fuori dall'```if```):
+**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```finePressione = millis()``` fuori dall'```if```):
 - guarda il pulsante in continuazione: un disturbo breve a pulsante premuto viene visto di sicuro, ma fa solo ripartire il conteggio;
 - il rilascio è accettato solo se il pin è rimasto basso per **tutto** il tempo di antirimbalzo: la decisione non dipende da dove cade il disturbo;
 - la pressione è riconosciuta alla prima lettura alta, il rilascio dopo il tempo di antirimbalzo.

@@ -171,14 +171,14 @@ void loop() {
 5. Versione 1 con il pull-up:
 
 ```cpp
-unsigned long t0 = 0;
-bool premutoRecente = false;
+unsigned long finePressione = 0;
+bool pressioneIniziata = false;
 ...
 if (digitalRead(P1) == LOW) {           // premuto
-  premutoRecente = true;
-  t0 = millis();
-} else if (premutoRecente && millis() - t0 > 50) {
-  premutoRecente = false;                       // HIGH da più di 50 ms: rilascio
+  pressioneIniziata = true;
+  finePressione = millis();
+} else if (pressioneIniziata && millis() - finePressione > 50) {
+  pressioneIniziata = false;                       // HIGH da più di 50 ms: rilascio
   doOnRise();
 }
 ```
@@ -195,7 +195,7 @@ Realizzate in Tinkercad un gioco che misura il tempo di reazione: dopo un'attesa
 
 ```cpp
 // ---------------------------------------------------------------------------
-// SOLUZIONE - versione 1 su due fronti (millis(), t0, premutoRecente)
+// SOLUZIONE - versione 1 su due fronti (millis(), finePressione, pressioneIniziata)
 // ---------------------------------------------------------------------------
 const byte P1 = 2;                        // pull-down: premuto = HIGH
 const byte VERDE = 11;
@@ -206,8 +206,8 @@ const byte NMANCHE = 5;
 enum { ATTESA, VIA, FINE };
 byte statoGioco = ATTESA;
 
-unsigned long t0 = 0;                     // ultima lettura alta del pulsante
-bool premutoRecente = false;                      // lettura "premuto" negli ultimi 50 ms
+unsigned long finePressione = 0;                     // ultima lettura alta del pulsante
+bool pressioneIniziata = false;                      // pressione iniziata, fine non ancora confermata
 
 unsigned long tStato = 0;                 // inizio dell'ATTESA o accensione del verde
 unsigned long attesa = 0;                 // durata casuale dell'ATTESA (ms)
@@ -269,13 +269,13 @@ void setup() {
 void loop() {
   // --- compito 1: il pulsante
   if (digitalRead(P1) == HIGH) {
-    if (!premutoRecente) {                        // prima lettura alta: pressione
-      premutoRecente = true;
+    if (!pressioneIniziata) {                        // prima lettura alta: pressione
+      pressioneIniziata = true;
       doOnRise();
     }
-    t0 = millis();                        // a ogni lettura alta il timer riparte
-  } else if (premutoRecente && millis() - t0 > TDEBOUNCE) {
-    premutoRecente = false;                       // basso da più di 50 ms: rilascio
+    finePressione = millis();                        // a ogni lettura alta il timer riparte
+  } else if (pressioneIniziata && millis() - finePressione > TDEBOUNCE) {
+    pressioneIniziata = false;                       // basso da più di 50 ms: rilascio
     doOnFall();
   }
 
@@ -300,7 +300,7 @@ void loop() {
 - in ATTESA: falsa partenza falsa, la manche è persa senza colpa;
 - in VIA: il cronometro si ferma su un tempo inventato, magari un "record" di pochi ms; in entrambi i casi 50 ms dopo il "rilascio" viene confermato e parte la manche successiva. È un problema di gioco, non di sicurezza: nessuna macchina si muove. Fa capire però perché dove l'errore è pericoloso si conferma anche la pressione.
 
-5. Versione 1: no. Un buco di 3 ms è più corto dei 50 ms richiesti per confermare il rilascio: alla lettura alta successiva t0 riparte, premutoRecente resta true, doOnFall() non viene chiamata. Versione 2: sì, se una lettura cade nel buco. Quella lettura vale LOW e la precedente HIGH: è un fronte di discesa, doOnFall() fa partire la manche. Alla lettura dopo il pulsante è di nuovo HIGH: fronte di salita, doOnRise() in ATTESA, quindi una falsa partenza mentre il giocatore non ha fatto nulla. La probabilità è circa 3/50 = 6% per ogni buco.
+5. Versione 1: no. Un buco di 3 ms è più corto dei 50 ms richiesti per confermare il rilascio: alla lettura alta successiva finePressione riparte, pressioneIniziata resta true, doOnFall() non viene chiamata. Versione 2: sì, se una lettura cade nel buco. Quella lettura vale LOW e la precedente HIGH: è un fronte di discesa, doOnFall() fa partire la manche. Alla lettura dopo il pulsante è di nuovo HIGH: fronte di salita, doOnRise() in ATTESA, quindi una falsa partenza mentre il giocatore non ha fatto nulla. La probabilità è circa 3/50 = 6% per ogni buco.
 
 6. Un programma bloccante, durante delay(attesa), non legge il pulsante: chi preme prima del verde non viene visto. Peggio: se il pulsante è ancora premuto quando l'attesa finisce, il programma lo trova subito HIGH e misura un tempo di reazione di 0 ms. Per vedere le false partenze il pulsante va letto DURANTE l'attesa, cioè nello stesso loop() che controlla il tempo: serve un programma non bloccante.
 
@@ -413,8 +413,8 @@ const byte LED_D = 10;
 const unsigned long TDEBOUNCE = 50;       // ms di basso continuo per il rilascio
 const unsigned long TBLINK = 400;         // ms accesa e ms spenta
 
-unsigned long t0S = 0, t0D = 0;           // ultima lettura alta di ogni pulsante
-bool premutoRecenteS = false, premutoRecenteD = false;    // lettura "premuto" negli ultimi 50 ms
+unsigned long finePressioneS = 0, finePressioneD = 0;           // ultima lettura alta di ogni pulsante
+bool pressioneIniziataS = false, pressioneIniziataD = false;    // pressione iniziata, fine non ancora confermata
 bool sx = false, dx = false;              // frecce attive
 bool fase = LOW;                          // fase del lampeggio, comune alle due frecce
 unsigned long tblink = 0;                 // ultimo cambio di fase
@@ -441,19 +441,19 @@ void setup() {
 void loop() {
   // --- compito 1: pulsante sinistro
   if (digitalRead(PS) == HIGH) {
-    premutoRecenteS = true;
-    t0S = millis();                       // a ogni lettura alta il timer riparte
-  } else if (premutoRecenteS && millis() - t0S > TDEBOUNCE) {
-    premutoRecenteS = false;                      // basso da più di 50 ms: rilascio
+    pressioneIniziataS = true;
+    finePressioneS = millis();                       // a ogni lettura alta il timer riparte
+  } else if (pressioneIniziataS && millis() - finePressioneS > TDEBOUNCE) {
+    pressioneIniziataS = false;                      // basso da più di 50 ms: rilascio
     doOnFallS();
   }
 
   // --- compito 2: pulsante destro
   if (digitalRead(PD) == HIGH) {
-    premutoRecenteD = true;
-    t0D = millis();
-  } else if (premutoRecenteD && millis() - t0D > TDEBOUNCE) {
-    premutoRecenteD = false;
+    pressioneIniziataD = true;
+    finePressioneD = millis();
+  } else if (pressioneIniziataD && millis() - finePressioneD > TDEBOUNCE) {
+    pressioneIniziataD = false;
     doOnFallD();
   }
 
@@ -469,7 +469,7 @@ void loop() {
 
 **Risposte alle domande**
 
-1. t0 e premutoRecente sono la memoria del debounce di UN pulsante: "è premuto, rilascio da confermare" e "l'ultima volta che l'ho visto premuto". Con una sola coppia i due pulsanti si scambiano la memoria. Esempio, con il blocco di PS scritto prima di quello di PD: si preme PD, il suo blocco mette attivo = true e aggiorna t0; 50 ms dopo il rilascio il primo blocco a trovare "pin basso, attivo vero, 50 ms passati" è quello di PS, che chiama doOnFallS(): premendo la freccia destra si accende la sinistra. E se si premono tutti e due, il rilascio di uno resta nascosto finché l'altro è premuto.
+1. finePressione e pressioneIniziata sono la memoria del debounce di UN pulsante: "è premuto, rilascio da confermare" e "l'ultima volta che l'ho visto premuto". Con una sola coppia i due pulsanti si scambiano la memoria. Esempio, con il blocco di PS scritto prima di quello di PD: si preme PD, il suo blocco mette attivo = true e aggiorna finePressione; 50 ms dopo il rilascio il primo blocco a trovare "pin basso, attivo vero, 50 ms passati" è quello di PS, che chiama doOnFallS(): premendo la freccia destra si accende la sinistra. E se si premono tutti e due, il rilascio di uno resta nascosto finché l'altro è premuto.
 
 2. Nelle callback: è il momento in cui succede l'evento ed è l'unico punto in cui le variabili sx e dx cambiano, quindi lo stato è sempre coerente (mai sx e dx vere insieme). Il lampeggio si limita a mostrare lo stato (LED = freccia attiva E fase accesa) e non deve conoscere le regole. Se la regola stesse nel lampeggio, sx e dx potrebbero essere vere insieme e bisognerebbe decidere chi vince.
 
@@ -495,7 +495,7 @@ Ritardo: con la versione 1 la freccia cambia 50 ms dopo l'ultimo rimbalzo del ri
 
 4. TBASE = 5 ms: due letture possono cadere dentro gli stessi rimbalzi del rilascio (che durano fino a circa 10 ms) e dare due fronti di discesa, cioè due toggle: la freccia non cambia. Il limite inferiore è circa 11 ms (rimbalzi + intervallo di lettura). TBASE = 300 ms: un clic rapido (pressione di 100-150 ms) può cadere tutto fra due letture e andare perso, e il cambio arriva fino a 300 ms dopo il rilascio. Il limite superiore è l'evento vero più breve, circa 100 ms.
 
-5. Versione 1: no. Il buco dura 3 ms, meno dei 50 ms di basso richiesti; alla lettura alta successiva t0 riparte e il rilascio non viene confermato. Versione 2: dipende da dove cadono le letture. Se nessuna cade nel buco non succede nulla. Se una ci cade, vale LOW dopo un HIGH: fronte di discesa, la freccia cambia a metà pressione; al rilascio vero c'è un altro fronte di discesa e la freccia cambia di nuovo, quindi alla fine il clic sembra non aver fatto nulla. Probabilità circa 3/50 = 6%.
+5. Versione 1: no. Il buco dura 3 ms, meno dei 50 ms di basso richiesti; alla lettura alta successiva finePressione riparte e il rilascio non viene confermato. Versione 2: dipende da dove cadono le letture. Se nessuna cade nel buco non succede nulla. Se una ci cade, vale LOW dopo un HIGH: fronte di discesa, la freccia cambia a metà pressione; al rilascio vero c'è un altro fronte di discesa e la freccia cambia di nuovo, quindi alla fine il clic sembra non aver fatto nulla. Probabilità circa 3/50 = 6%.
 
 **Verifica in simulazione**
 
@@ -521,8 +521,8 @@ const byte VERDE = 11;
 const byte ROSSO = 9;
 const unsigned long TDEBOUNCE = 50;       // ms di livello di riposo per il rilascio
 
-unsigned long t01 = 0, t02 = 0;           // ultima lettura "premuto" di P1 e P2
-bool premutoRecente1 = false, premutoRecente2 = false;    // lettura "premuto" negli ultimi 50 ms
+unsigned long finePressione1 = 0, finePressione2 = 0;           // ultima lettura "premuto" di P1 e P2
+bool pressioneIniziata1 = false, pressioneIniziata2 = false;    // pressione iniziata, fine non ancora confermata
 
 bool marcia = false;                      // cronometro in marcia
 unsigned long tStart = 0;                 // istante dell'ultima partenza
@@ -575,25 +575,25 @@ void setup() {
 void loop() {
   // --- compito 1: P1 (premuto = HIGH)
   if (digitalRead(P1) == HIGH) {
-    if (!premutoRecente1) {
-      premutoRecente1 = true;
+    if (!pressioneIniziata1) {
+      pressioneIniziata1 = true;
       doOnRise1();                        // pressione alla prima lettura alta
     }
-    t01 = millis();
-  } else if (premutoRecente1 && millis() - t01 > TDEBOUNCE) {
-    premutoRecente1 = false;
+    finePressione1 = millis();
+  } else if (pressioneIniziata1 && millis() - finePressione1 > TDEBOUNCE) {
+    pressioneIniziata1 = false;
     doOnFall1();
   }
 
   // --- compito 2: P2 (premuto = LOW)
   if (digitalRead(P2) == LOW) {
-    if (!premutoRecente2) {
-      premutoRecente2 = true;
+    if (!pressioneIniziata2) {
+      pressioneIniziata2 = true;
       doOnFall2();
     }
-    t02 = millis();
-  } else if (premutoRecente2 && millis() - t02 > TDEBOUNCE) {
-    premutoRecente2 = false;                      // alto da più di 50 ms: rilascio
+    finePressione2 = millis();
+  } else if (pressioneIniziata2 && millis() - finePressione2 > TDEBOUNCE) {
+    pressioneIniziata2 = false;                      // alto da più di 50 ms: rilascio
     doOnRise2();
   }
 
@@ -630,9 +630,9 @@ void loop() {
 
 1. Il cronometro deve fermarsi nell'istante in cui il giudice preme: con la versione 1 la pressione è vista alla prima lettura alta, quindi subito. Con il toggle al rilascio partenza e arrivo sarebbero spostati del tempo per cui il giudice tiene premuto (100-300 ms, ogni volta diverso) più i 50 ms di conferma: errori di decimi di secondo, e diversi alla partenza e all'arrivo. L'azzeramento invece cancella il risultato: non c'è fretta, e al rilascio si agisce solo dopo un gesto completo (pressione e rilascio confermato). È la regola "fermarsi subito, ripartire con calma": l'azione urgente alla pressione, quella che si può pentire al rilascio.
 
-2. Sì, da tutti e due. Se ne occupa la stessa parte di codice: la variabile premutoRecente1 e il timer t01. Dopo la prima lettura alta premutoRecente1 è true:
-- i rimbalzi della pressione sono letture basse di pochi ms; il rilascio non viene confermato perché non passano 50 ms, e doOnRise1() non viene richiamata perché premutoRecente1 è già true;
-- i rimbalzi del rilascio sono letture alte che fanno ripartire t01: premutoRecente1 resta true, quindi non sono prese per una nuova pressione. doOnRise1() può essere chiamata di nuovo solo dopo 50 ms di basso continuo.
+2. Sì, da tutti e due. Se ne occupa la stessa parte di codice: la variabile pressioneIniziata1 e il timer finePressione1. Dopo la prima lettura alta pressioneIniziata1 è true:
+- i rimbalzi della pressione sono letture basse di pochi ms; il rilascio non viene confermato perché non passano 50 ms, e doOnRise1() non viene richiamata perché pressioneIniziata1 è già true;
+- i rimbalzi del rilascio sono letture alte che fanno ripartire finePressione1: pressioneIniziata1 resta true, quindi non sono prese per una nuova pressione. doOnRise1() può essere chiamata di nuovo solo dopo 50 ms di basso continuo.
 
 3. È la situazione 4, spike a pulsante rilasciato. La versione 1 accetta la pressione alla prima lettura alta, quindi lo spike è preso per una pressione: il cronometro in marcia si FERMA (arrivo falso), quello fermo riparte. In una gara non è accettabile: il risultato è falso e non si può rifare. Servirebbe una tecnica che conferma anche la pressione (come la tecnica 6 bloccante o il livello stabile), che la ritarda di 50 ms. Per un cronometro quel ritardo è innocuo, perché è uguale alla partenza e all'arrivo e si annulla nella differenza: è un ritardo costante, non casuale.
 

@@ -88,7 +88,7 @@ const byte LED = 13;
 bool stato = LOW;
 volatile bool segnale = false; // dalla ISR
 volatile unsigned long tFronte; // ultimo fronte
-bool premutoRecente = false;  // pressione in corso
+bool pressioneIniziata = false;  // pressione in corso
 
 
 void doOnRise() {
@@ -123,17 +123,17 @@ void setup() {
 }
 
 void loop() {
-  if (segnale && !premutoRecente) {
-    premutoRecente = true;        // pressione
+  if (segnale && !pressioneIniziata) {
+    pressioneIniziata = true;        // pressione
     doOnRise();
   }
-  if (premutoRecente) {
+  if (pressioneIniziata) {
     noInterrupts();       // copia
     unsigned long t = tFronte;
     interrupts();         // protetta
     if (digitalRead(P1) == LOW &&
         millis() - t > 50) {
-      premutoRecente = false;     // rilascio
+      pressioneIniziata = false;     // rilascio
       segnale = false;
       doOnFall();
     }
@@ -151,7 +151,7 @@ const byte LED = 13;
 bool stato = LOW;
 volatile bool segnale = false; // dalla ISR
 volatile unsigned long tFronte; // ultimo fronte
-bool premutoRecente = false;  // pressione in corso
+bool pressioneIniziata = false;  // pressione in corso
 
 
 void doOnFall() {
@@ -186,17 +186,17 @@ void setup() {
 }
 
 void loop() {
-  if (segnale && !premutoRecente) {
-    premutoRecente = true;        // pressione
+  if (segnale && !pressioneIniziata) {
+    pressioneIniziata = true;        // pressione
     doOnFall();
   }
-  if (premutoRecente) {
+  if (pressioneIniziata) {
     noInterrupts();       // copia
     unsigned long t = tFronte;
     interrupts();         // protetta
     if (digitalRead(P1) == HIGH &&
         millis() - t > 50) {
-      premutoRecente = false;     // rilascio
+      pressioneIniziata = false;     // rilascio
       segnale = false;
       doOnRise();
     }
@@ -392,7 +392,7 @@ void loop() {
 
 **Il limite di fondo, comune a tutte le tecniche.** Ogni antirimbalzo stabilisce un tempo minimo, ad esempio 50 msec, oltre il quale un'apertura del contatto viene considerata un rilascio vero. Un disturbo che apre il contatto per più di quel tempo non si distingue da un rilascio breve: vale per il polling, per lo schedulatore e per gli interrupt. Nel seguito si dà per scontato che questo limite sia superato scegliendo un tempo adatto alla qualità del pulsante: abbastanza lungo da coprire i suoi rimbalzi e i suoi disturbi, abbastanza corto da non perdere le pressioni rapide.
 
-**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```t0 = millis()``` fuori dall'```if```):
+**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```finePressione = millis()``` fuori dall'```if```):
 - guarda il pulsante in continuazione: un disturbo breve a pulsante premuto viene visto di sicuro, ma fa solo ripartire il conteggio;
 - il rilascio è accettato solo se il pin è rimasto basso per **tutto** il tempo di antirimbalzo: la decisione non dipende da dove cade il disturbo;
 - la pressione è riconosciuta alla prima lettura alta, il rilascio dopo il tempo di antirimbalzo.

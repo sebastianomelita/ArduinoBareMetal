@@ -36,7 +36,7 @@ LED_ROSSO  = Pin(25, Pin.OUT)  # molto zucchero
 val0  = 0                      # ultima lettura
 val00 = 0                      # livello accettato
 last  = 0                      # istante dell'ultima variazione
-tPress = 0                     # istante della pressione confermata
+inizioPressione = 0                     # istante della pressione confermata
 
 def fascia(verde, giallo, rosso):
     LED_VERDE.value(verde)
@@ -58,15 +58,15 @@ def changed():
 
 def doOnRise():
     # PRESSIONE confermata: si registra l'istante
-    global tPress
-    tPress = time.ticks_ms()
+    global inizioPressione
+    inizioPressione = time.ticks_ms()
     LED.value(1)
     fascia(0, 0, 0)            # nuova misura: fasce spente
 
 def doOnFall():
     # RILASCIO confermato: durata e fascia
     LED.value(0)
-    durata = time.ticks_diff(time.ticks_ms(), tPress)
+    durata = time.ticks_diff(time.ticks_ms(), inizioPressione)
     if durata < 500:
         print("Durata:", durata, "ms, poco zucchero")
         fascia(1, 0, 0)
@@ -114,15 +114,15 @@ durata dei rimbalzi. Con `changed()` non serve nessuna correzione.
 **6. Facoltativa: LED lampeggiante durante la pressione.** Il lampeggio usa un secondo tempo,
 `tBlink`, e una variabile per lo stato del LED. Lo stato del LED si tiene in una variabile invece di rileggere il pin di
 uscita: così il programma non dipende da come la scheda legge un pin configurato come uscita. La misura non cambia,
-perché `tPress` è registrato solo in `doOnRise()`.
+perché `inizioPressione` è registrato solo in `doOnRise()`.
 
 ```python
 tBlink = 0
 ledAcceso = False
 
 def doOnRise():
-    global tPress, tBlink, ledAcceso
-    tPress = time.ticks_ms()
+    global inizioPressione, tBlink, ledAcceso
+    inizioPressione = time.ticks_ms()
     tBlink = time.ticks_ms()
     ledAcceso = True
     LED.value(1)
@@ -175,7 +175,7 @@ CAPIENZA = 10
 val0  = 0                       # ultima lettura
 val00 = 0                       # livello accettato
 last  = 0                       # istante dell'ultima variazione
-tPress = 0
+inizioPressione = 0
 persone = 0
 
 def changed():
@@ -195,13 +195,13 @@ def aggiornaLed():
 
 def doOnRise():
     # PRESSIONE confermata: serve solo a misurare la durata
-    global tPress
-    tPress = time.ticks_ms()
+    global inizioPressione
+    inizioPressione = time.ticks_ms()
 
 def doOnFall():
     # RILASCIO confermato: azzeramento o conteggio
     global persone
-    if time.ticks_diff(time.ticks_ms(), tPress) > 2000:
+    if time.ticks_diff(time.ticks_ms(), inizioPressione) > 2000:
         persone = 0             # pressione lunga: azzera
     elif persone < CAPIENZA:
         persone += 1            # pressione breve: un ingresso
@@ -262,7 +262,7 @@ LED_ROSSO = Pin(26, Pin.OUT)
 CAPIENZA = 10
 entrata = Debouncer(0)          # un oggetto per pulsante
 uscita  = Debouncer(0)
-tPress = 0
+inizioPressione = 0
 persone = 0
 
 def aggiornaLed():
@@ -274,9 +274,9 @@ aggiornaLed()
 while True:
     if entrata.changed(P1, 50):
         if entrata.val00 == 1:
-            tPress = time.ticks_ms()            # pressione
+            inizioPressione = time.ticks_ms()            # pressione
         else:                                   # rilascio
-            if time.ticks_diff(time.ticks_ms(), tPress) > 2000:
+            if time.ticks_diff(time.ticks_ms(), inizioPressione) > 2000:
                 persone = 0
             elif persone < CAPIENZA:
                 persone += 1

@@ -16,7 +16,7 @@ Nella maggior parte delle tecniche questa memoria c'è già, senza variabili boo
 
 | Tecnica | Dove sta la memoria "era premuto" | Bool in più |
 | --- | --- | --- |
-| millis() | variabile `premutoRecente` | sì |
+| millis() | variabile `pressioneIniziata` | sì |
 | DiffTimer | `timerState`, dentro la libreria | no |
 | changed() | `val00`, il livello accettato | no |
 | Schedulatore | `precval`, il campione precedente | no |
@@ -29,8 +29,8 @@ Nella maggior parte delle tecniche questa memoria c'è già, senza variabili boo
 >
 > **Applicazioni tipiche:** pulsanti di pannelli e menu dove serve una risposta pronta alla pressione, toggle con pulsanti in buono stato e cavi corti: è la scelta di base delle esercitazioni. Nelle tastiere con firmware QMK esiste come modalità asimmetrica: pressione subito, rilascio confermato.
 
-Qui la variabile `premutoRecente`, vera se c'è stata una lettura "premuto" negli ultimi 50 ms
-(l'uscita di un timer TOF da 50 ms, nel linguaggio dei PLC), serve: senza, a pulsante rilasciato `millis() - t0 > 50` resterebbe
+Qui la variabile `pressioneIniziata`, vera dalla prima lettura "premuto" finché non sono passati
+50 ms dall'ultima (l'uscita di un timer TOF da 50 ms, nel linguaggio dei PLC), serve: senza, a pulsante rilasciato `millis() - finePressione > 50` resterebbe
 vera per sempre e l'azione scatterebbe a ogni giro di `loop()`.
 
 <p align="center">
@@ -39,7 +39,7 @@ vera per sempre e l'azione scatterebbe a ogni giro di `loop()`.
 
 Con il pull-up il comportamento è identico con i livelli invertiti: il pulsante premuto legge LOW, la pressione è un fronte di discesa e il rilascio un fronte di salita.
 
-L'animazione mostra la versione completa della dispensa principale, con `doOnRise()` e il controllo su `premutoRecente` alla pressione; qui quella parte manca, ma rimbalzi, disturbo e conferma del rilascio si comportano allo stesso modo.
+L'animazione mostra la versione completa della dispensa principale, con `doOnRise()` e il controllo su `pressioneIniziata` alla pressione; qui quella parte manca, ma rimbalzi, disturbo e conferma del rilascio si comportano allo stesso modo.
 
 <table>
 <tr>
@@ -53,8 +53,8 @@ L'animazione mostra la versione completa della dispensa principale, con `doOnRis
 const byte P1  = 2;
 const byte LED = 13;
 bool stato = LOW;
-unsigned long t0 = 0;
-bool premutoRecente = false;
+unsigned long finePressione = 0;
+bool pressioneIniziata = false;
 
 void doOnFall() {
   // RILASCIO (fronte di discesa):
@@ -72,11 +72,11 @@ void setup() {
 
 void loop() {
   if (digitalRead(P1) == HIGH) {
-    premutoRecente = true;
-    t0 = millis();
-  } else if (premutoRecente &&
-             millis() - t0 > 50) {
-    premutoRecente = false;
+    pressioneIniziata = true;
+    finePressione = millis();
+  } else if (pressioneIniziata &&
+             millis() - finePressione > 50) {
+    pressioneIniziata = false;
     doOnFall();
   }
 }
@@ -89,8 +89,8 @@ void loop() {
 const byte P1  = 2;
 const byte LED = 13;
 bool stato = LOW;
-unsigned long t0 = 0;
-bool premutoRecente = false;
+unsigned long finePressione = 0;
+bool pressioneIniziata = false;
 
 void doOnRise() {
   // RILASCIO (fronte di salita):
@@ -108,11 +108,11 @@ void setup() {
 
 void loop() {
   if (digitalRead(P1) == LOW) {
-    premutoRecente = true;
-    t0 = millis();
-  } else if (premutoRecente &&
-             millis() - t0 > 50) {
-    premutoRecente = false;
+    pressioneIniziata = true;
+    finePressione = millis();
+  } else if (pressioneIniziata &&
+             millis() - finePressione > 50) {
+    pressioneIniziata = false;
     doOnRise();
   }
 }
@@ -624,7 +624,7 @@ void loop() {
 
 **Il limite di fondo, comune a tutte le tecniche.** Ogni antirimbalzo stabilisce un tempo minimo, ad esempio 50 msec, oltre il quale un'apertura del contatto viene considerata un rilascio vero. Un disturbo che apre il contatto per più di quel tempo non si distingue da un rilascio breve: vale per il polling, per lo schedulatore e per gli interrupt. Nel seguito si dà per scontato che questo limite sia superato scegliendo un tempo adatto alla qualità del pulsante: abbastanza lungo da coprire i suoi rimbalzi e i suoi disturbi, abbastanza corto da non perdere le pressioni rapide.
 
-**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```t0 = millis()``` fuori dall'```if```):
+**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```finePressione = millis()``` fuori dall'```if```):
 - guarda il pulsante in continuazione: un disturbo breve a pulsante premuto viene visto di sicuro, ma fa solo ripartire il conteggio;
 - il rilascio è accettato solo se il pin è rimasto basso per **tutto** il tempo di antirimbalzo: la decisione non dipende da dove cade il disturbo;
 - la pressione è riconosciuta alla prima lettura alta, il rilascio dopo il tempo di antirimbalzo.

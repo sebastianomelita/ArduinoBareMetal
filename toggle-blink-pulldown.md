@@ -169,8 +169,8 @@ const byte P1       = 2;    // pulsante (pull-down esterno)
 const byte LED      = 13;   // task 1: LED comandato dal pulsante (toggle)
 const byte LEDBLINK = 12;   // task 2: LED lampeggiante
 bool stato = LOW;
-unsigned long t0 = 0;          // ultima lettura "premuto"
-bool premutoRecente = false;
+unsigned long finePressione = 0;          // ultima lettura "premuto"
+bool pressioneIniziata = false;
 unsigned long precBlink = 0;
 
 void doOnRise() {
@@ -198,13 +198,13 @@ void setup() {
 void loop() {
   // task 1: pulsante
   if (digitalRead(P1) == HIGH) {
-    if (!premutoRecente) {
-      premutoRecente = true;
+    if (!pressioneIniziata) {
+      pressioneIniziata = true;
       doOnRise();
     }
-    t0 = millis();
-  } else if (premutoRecente && millis() - t0 > 50) {
-    premutoRecente = false;
+    finePressione = millis();
+  } else if (pressioneIniziata && millis() - finePressione > 50) {
+    pressioneIniziata = false;
     doOnFall();
   }
 
@@ -545,7 +545,7 @@ const byte LEDBLINK = 12;   // task 2: LED lampeggiante
 bool stato = LOW;
 volatile bool segnale = false;    // pressione segnalata dalla ISR
 volatile unsigned long tFronte;   // istante dell'ultimo fronte (anche rimbalzi)
-bool premutoRecente = false;              // pressione in corso
+bool pressioneIniziata = false;              // pressione in corso
 unsigned long precBlink = 0;
 
 void doOnRise() {
@@ -580,16 +580,16 @@ void setup() {
 
 void loop() {
   // task 1: pulsante (eventi registrati dalla ISR)
-  if (segnale && !premutoRecente) {
-    premutoRecente = true;
+  if (segnale && !pressioneIniziata) {
+    pressioneIniziata = true;
     doOnRise();
   }
-  if (premutoRecente) {
+  if (pressioneIniziata) {
     noInterrupts();               // copia protetta di tFronte
     unsigned long t = tFronte;
     interrupts();
     if (digitalRead(P1) == LOW && millis() - t > 50) {
-      premutoRecente = false;
+      pressioneIniziata = false;
       segnale = false;
       doOnFall();
     }
@@ -707,7 +707,7 @@ Per il pull-up, nelle sezioni 7 e 8 oltre al `!` davanti a `digitalRead(P1)` van
 
 **Il limite di fondo, comune a tutte le tecniche.** Ogni antirimbalzo stabilisce un tempo minimo, ad esempio 50 msec, oltre il quale un'apertura del contatto viene considerata un rilascio vero. Un disturbo che apre il contatto per più di quel tempo non si distingue da un rilascio breve: vale per il polling, per lo schedulatore e per gli interrupt. Nel seguito si dà per scontato che questo limite sia superato scegliendo un tempo adatto alla qualità del pulsante: abbastanza lungo da coprire i suoi rimbalzi e i suoi disturbi, abbastanza corto da non perdere le pressioni rapide.
 
-**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```t0 = millis()``` fuori dall'```if```):
+**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```finePressione = millis()``` fuori dall'```if```):
 - guarda il pulsante in continuazione: un disturbo breve a pulsante premuto viene visto di sicuro, ma fa solo ripartire il conteggio;
 - il rilascio è accettato solo se il pin è rimasto basso per **tutto** il tempo di antirimbalzo: la decisione non dipende da dove cade il disturbo;
 - la pressione è riconosciuta alla prima lettura alta, il rilascio dopo il tempo di antirimbalzo.

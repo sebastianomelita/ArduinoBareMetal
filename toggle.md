@@ -231,18 +231,18 @@ void loop() {                                              | void loop() {
 
 ```cpp
 int P1 = 2;
-unsigned long t0 = 0;   // ultima lettura "premuto"
-bool premutoRecente = false;    // equivalente di deb.timerState
+unsigned long finePressione = 0;   // ultima lettura "premuto"
+bool pressioneIniziata = false;    // equivalente di deb.timerState
 
 void loop() {
   if (digitalRead(P1)) {
-    if (!premutoRecente) {             // timer non attivo
-      premutoRecente = true;           // deb.start()
+    if (!pressioneIniziata) {             // timer non attivo
+      pressioneIniziata = true;           // deb.start()
       doOnRise();
     }
-    t0 = millis();             // ancora premuto: il conteggio riparte
-  } else if (premutoRecente && millis() - t0 > 50) { // deb.get() > 50
-    premutoRecente = false;            // deb.stop() + deb.reset()
+    finePressione = millis();             // ancora premuto: il conteggio riparte
+  } else if (pressioneIniziata && millis() - finePressione > 50) { // deb.get() > 50
+    pressioneIniziata = false;            // deb.stop() + deb.reset()
     doOnFall();
     // Altre operazioni possibili
   }
@@ -253,18 +253,18 @@ void loop() {
 
 ```cpp
 int P1 = 2;
-unsigned long t0 = 0;   // ultima lettura "premuto"
-bool premutoRecente = false;    // equivalente di deb.timerState
+unsigned long finePressione = 0;   // ultima lettura "premuto"
+bool pressioneIniziata = false;    // equivalente di deb.timerState
 
 void loop() {
   if (!digitalRead(P1)) {
-    if (!premutoRecente) {             // timer non attivo
-      premutoRecente = true;           // deb.start()
+    if (!pressioneIniziata) {             // timer non attivo
+      pressioneIniziata = true;           // deb.start()
       doOnFall();
     }
-    t0 = millis();             // ancora premuto: il conteggio riparte
-  } else if (premutoRecente && millis() - t0 > 50) { // deb.get() > 50
-    premutoRecente = false;            // deb.stop() + deb.reset()
+    finePressione = millis();             // ancora premuto: il conteggio riparte
+  } else if (pressioneIniziata && millis() - finePressione > 50) { // deb.get() > 50
+    pressioneIniziata = false;            // deb.stop() + deb.reset()
     doOnRise();
     // Altre operazioni possibili
   }
@@ -275,13 +275,13 @@ void loop() {
 
 | DiffTimer | millis() |
 |---|---|
-| `deb.start()` | `premutoRecente = true;` |
-| `deb.reset()` a ogni lettura "premuto" | `t0 = millis();` a ogni lettura "premuto" |
-| `deb.timerState` | `premutoRecente` |
-| `deb.get()` | `millis() - t0` |
-| `deb.stop(); deb.reset();` | `premutoRecente = false;` |
+| `deb.start()` | `pressioneIniziata = true;` |
+| `deb.reset()` a ogni lettura "premuto" | `finePressione = millis();` a ogni lettura "premuto" |
+| `deb.timerState` | `pressioneIniziata` |
+| `deb.get()` | `millis() - finePressione` |
+| `deb.stop(); deb.reset();` | `pressioneIniziata = false;` |
 
-> **Nota:** `millis() - t0` va sempre scritto come sottrazione tra `unsigned long`.
+> **Nota:** `millis() - finePressione` va sempre scritto come sottrazione tra `unsigned long`.
 > Così il conteggio resta corretto anche quando `millis()` riparte da zero, dopo circa 49 giorni.
 
 ## **Attivazione immediata di una logica qualsiasi su un fronte senza debouncer**
@@ -1585,7 +1585,7 @@ Simulazione online su ESP32 del codice precedente con Wowki: https://wokwi.com/p
 
 **Il limite di fondo, comune a tutte le tecniche.** Ogni antirimbalzo stabilisce un tempo minimo, ad esempio 50 msec, oltre il quale un'apertura del contatto viene considerata un rilascio vero. Un disturbo che apre il contatto per più di quel tempo non si distingue da un rilascio breve: vale per il polling, per lo schedulatore e per gli interrupt. Nel seguito si dà per scontato che questo limite sia superato scegliendo un tempo adatto alla qualità del pulsante: abbastanza lungo da coprire i suoi rimbalzi e i suoi disturbi, abbastanza corto da non perdere le pressioni rapide.
 
-**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```t0 = millis()``` fuori dall'```if```):
+**Il polling veloce con il timer che riparte è la tecnica più pronta fra quelle robuste ai rimbalzi.** (Contro uno spike a pulsante rilasciato serve invece il livello stabile, `changed()` o `Debouncer` di `urutils`.) È la versione in cui il ```loop()``` legge il pulsante a ogni giro e il timer riparte a ogni lettura "premuto" (```finePressione = millis()``` fuori dall'```if```):
 - guarda il pulsante in continuazione: un disturbo breve a pulsante premuto viene visto di sicuro, ma fa solo ripartire il conteggio;
 - il rilascio è accettato solo se il pin è rimasto basso per **tutto** il tempo di antirimbalzo: la decisione non dipende da dove cade il disturbo;
 - la pressione è riconosciuta alla prima lettura alta, il rilascio dopo il tempo di antirimbalzo.
