@@ -92,7 +92,7 @@ const unsigned long TDEB   = 50;     // ms di livello basso per confermare il ri
 const unsigned long TLUNGA = 1000;   // soglia fra pressione breve e lunga
 const byte LIVELLI[3] = {40, 120, 255};   // tre luminosità (0..255)
 
-bool inizioPressione = false;                 // lettura "premuto" negli ultimi 50 ms
+bool pressioneIniziata= false;                 // lettura "premuto" negli ultimi 50 ms
 unsigned long finePressione = 0;                // ultima lettura "premuto"
 unsigned long tPress = 0;            // istante della pressione
 bool accesa = false;                 // la lampada è accesa?
@@ -133,7 +133,7 @@ void loop() {
     }
     finePressione = millis();                        // a ogni lettura alta il timer riparte
   } else if (pressioneIniziata && millis() - finePressione > TDEB) {
-    inizioPressione = false;                       // basso da più di 50 ms: rilascio
+    pressioneIniziata= false;                       // basso da più di 50 ms: rilascio
     doOnFall();
   }
 }
