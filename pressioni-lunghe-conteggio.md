@@ -127,12 +127,12 @@ void setup() {
 
 void loop() {
   if (digitalRead(P1) == HIGH) {
-    if (!inizioPressione) {                        // prima lettura alta: pressione
-      inizioPressione = true;
+    if (!pressioneIniziata) {                        // prima lettura alta: pressione
+      pressioneIniziata = true;
       doOnRise();
     }
     finePressione = millis();                        // a ogni lettura alta il timer riparte
-  } else if (premutoRecente && millis() - finePressione > TDEB) {
+  } else if (pressioneIniziata && millis() - finePressione > TDEB) {
     inizioPressione = false;                       // basso da più di 50 ms: rilascio
     doOnFall();
   }
@@ -171,7 +171,7 @@ clic.
 Si aggiunge un **secondo compito** nel `loop()`, che guarda la pressione in corso:
 
 ```cpp
-if (premutoRecente && finePressione - tPress >= TLUNGA) {   // premuto da almeno TLUNGA
+if (pressioneIniziata && finePressione - tPress >= TLUNGA) {   // premuto da almeno TLUNGA
   ...
 }
 ```
@@ -207,7 +207,7 @@ const unsigned long TPASSO = 50;     // durante la pressione lunga: un passo ogn
 const int PASSO = 5;                 // quanto cambia la luminosità a ogni passo
 const int LUMMIN = 10;               // luminosità minima (sotto si spegnerebbe)
 
-bool premutoRecente = false;                 // lettura "premuto" negli ultimi 50 ms
+bool pressioneIniziata = false;                 // lettura "premuto" negli ultimi 50 ms
 unsigned long finePressione = 0;                // ultima lettura "premuto"
 unsigned long tPress = 0;            // istante della pressione
 bool lunga = false;                  // questa pressione è già diventata lunga?
@@ -257,13 +257,13 @@ void setup() {
 void loop() {
   // --- compito 1: il pulsante
   if (digitalRead(P1) == HIGH) {
-    if (!premutoRecente) {
-      premutoRecente = true;
+    if (!pressioneIniziata) {
+      pressioneIniziata = true;
       doOnRise();
     }
     finePressione = millis();
-  } else if (premutoRecente && millis() - finePressione > TDEB) {
-    premutoRecente = false;
+  } else if (pressioneIniziata && millis() - finePressione > TDEB) {
+    pressioneIniziata = false;
     doOnFall();
   }
 
@@ -385,13 +385,13 @@ void setup() {
 void loop() {
   // --- compito 1: il pulsante
   if (digitalRead(P1) == HIGH) {
-    if (!premutoRecente) {
-      premutoRecente = true;
+    if (!pressioneIniziata) {
+      pressioneIniziata = true;
       doOnRise();
     }
     finePressione = millis();
   } else if (premutoRecente && millis() - finePressione > TDEB) {
-    premutoRecente = false;
+    pressioneIniziata = false;
     doOnFall();
   }
 
