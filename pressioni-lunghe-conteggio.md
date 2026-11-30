@@ -30,7 +30,7 @@ caso e 2000 spike di 3 ms a pulsante rilasciato:
 
 | Tecnica | Buco: pressione spezzata | Spike: clic falso | Errore sulla durata |
 | --- | --- | --- | --- |
-| millis(), pressione subito e rilascio confermato ([pulsanti-rilascio.md, sez. 1](pulsanti-rilascio.md)) | mai | sempre | nessuno, se si usa `t0 - tPress` |
+| millis(), pressione subito e rilascio confermato ([pulsanti-rilascio.md, sez. 1](pulsanti-rilascio.md)) | mai | sempre | nessuno, se si usa `finePressione - tPress` |
 | livello stabile con `changed()` ([pulsanti-rilascio.md, sez. 3](pulsanti-rilascio.md)) | mai | mai | nessuno: pressione e rilascio sono ritardati tutti e due di 50 ms |
 | schedulatore, una lettura ogni 50 ms | 6% (buco/TBASE) | 6% | fino a 50 ms in più o in meno |
 | lockout senza conferma | il buco diventa un rilascio anticipato | sempre | grande: una pressione lunga può diventare breve |
@@ -56,15 +56,15 @@ Le conclusioni:
 Servono due istanti:
 
 - `tPress`, salvato in `doOnRise()`: l'**inizio** della pressione;
-- `t0`, aggiornato a **ogni** lettura alta dal debounce: l'**ultimo** istante in cui il pulsante
+- `finePressione`, aggiornato a **ogni** lettura alta dal debounce: l'**ultimo** istante in cui il pulsante
   era premuto.
 
-Al rilascio confermato, in `doOnFall()`, la durata è `t0 - tPress`. Non si usa
+Al rilascio confermato, in `doOnFall()`, la durata è `finePressione - tPress`. Non si usa
 `millis() - tPress`, perché `doOnFall()` viene chiamata 50 ms dopo il rilascio vero: la durata
 risulterebbe più lunga di 50 ms, e una pressione di 960 ms verrebbe presa per lunga.
 
 <p align="center">
-  <img src="img/pressioni-breve-lunga.png" alt="Diagramma temporale di una pressione breve e di una pressione lunga: la durata è t0 - tPress e la decisione si prende al rilascio confermato" width="900">
+  <img src="img/pressioni-breve-lunga.png" alt="Diagramma temporale di una pressione breve e di una pressione lunga: la durata è finePressione - tPress e la decisione si prende al rilascio confermato" width="900">
 </p>
 
 La decisione si prende **al rilascio** perché solo allora si sa quanto è durata la pressione:
@@ -93,7 +93,7 @@ const unsigned long TLUNGA = 1000;   // soglia fra pressione breve e lunga
 const byte LIVELLI[3] = {40, 120, 255};   // tre luminosità (0..255)
 
 bool inizioPressione = false;                 // lettura "premuto" negli ultimi 50 ms
-unsigned long t0 = 0;                // ultima lettura "premuto"
+unsigned long finePressione = 0;                // ultima lettura "premuto"
 unsigned long tPress = 0;            // istante della pressione
 bool accesa = false;                 // la lampada è accesa?
 byte livello = 2;                    // indice della luminosità: parte dalla massima
@@ -109,7 +109,7 @@ void doOnRise() {
 
 void doOnFall() {
   // RILASCIO: si misura la durata e si sceglie il comando
-  unsigned long durata = t0 - tPress;     // ultima lettura "premuto" - inizio
+  unsigned long durata = finePressione - tPress;     // ultima lettura "premuto" - inizio
   if (durata >= TLUNGA) {
     livello = (livello + 1) % 3;          // LUNGA: luminosità successiva
     accesa = true;                        // (e la lampada si accende)
@@ -131,8 +131,8 @@ void loop() {
       inizioPressione = true;
       doOnRise();
     }
-    t0 = millis();                        // a ogni lettura alta il timer riparte
-  } else if (premutoRecente && millis() - t0 > TDEB) {
+    finePressione = millis();                        // a ogni lettura alta il timer riparte
+  } else if (premutoRecente && millis() - finePressione > TDEB) {
     inizioPressione = false;                       // basso da più di 50 ms: rilascio
     doOnFall();
   }
@@ -171,7 +171,7 @@ clic.
 Si aggiunge un **secondo compito** nel `loop()`, che guarda la pressione in corso:
 
 ```cpp
-if (premutoRecente && t0 - tPress >= TLUNGA) {   // premuto da almeno TLUNGA
+if (premutoRecente && finePressione - tPress >= TLUNGA) {   // premuto da almeno TLUNGA
   ...
 }
 ```
@@ -208,7 +208,7 @@ const int PASSO = 5;                 // quanto cambia la luminosità a ogni pass
 const int LUMMIN = 10;               // luminosità minima (sotto si spegnerebbe)
 
 bool premutoRecente = false;                 // lettura "premuto" negli ultimi 50 ms
-unsigned long t0 = 0;                // ultima lettura "premuto"
+unsigned long finePressione = 0;                // ultima lettura "premuto"
 unsigned long tPress = 0;            // istante della pressione
 bool lunga = false;                  // questa pressione è già diventata lunga?
 unsigned long tPasso = 0;            // istante dell'ultimo passo di regolazione
@@ -261,14 +261,14 @@ void loop() {
       premutoRecente = true;
       doOnRise();
     }
-    t0 = millis();
-  } else if (premutoRecente && millis() - t0 > TDEB) {
+    finePressione = millis();
+  } else if (premutoRecente && millis() - finePressione > TDEB) {
     premutoRecente = false;
     doOnFall();
   }
 
   // --- compito 2: la pressione lunga, mentre il pulsante è ancora premuto
-  if (premutoRecente && t0 - tPress >= TLUNGA) {     // premuto da almeno TLUNGA
+  if (premutoRecente && finePressione - tPress >= TLUNGA) {     // premuto da almeno TLUNGA
     if (!lunga) {                            // appena diventata lunga: una volta sola
       lunga = true;
       accesa = true;                         // si regola sempre una lampada accesa
@@ -283,7 +283,7 @@ void loop() {
 }
 ```
 
-Perché `t0 - tPress` anche qui, e non `millis() - tPress`? Durante un buco del contatto `t0` resta
+Perché `finePressione - tPress` anche qui, e non `millis() - tPress`? Durante un buco del contatto `finePressione` resta
 fermo, quindi la pressione non "invecchia" mentre il contatto è aperto. Per la stessa ragione, se
 il buco dura più di 50 ms, il debounce conferma un rilascio vero: la regolazione si ferma, come
 deve.
@@ -347,7 +347,7 @@ const unsigned long TDEB   = 50;     // ms di livello basso per confermare il ri
 const unsigned long TCLICK = 400;    // pausa massima fra due clic della stessa sequenza
 
 bool premutoRecente = false;                 // lettura "premuto" negli ultimi 50 ms
-unsigned long t0 = 0;                // ultima lettura "premuto"
+unsigned long finePressione = 0;                // ultima lettura "premuto"
 byte clic = 0;                       // clic contati nella sequenza in corso
 unsigned long tRil = 0;              // istante dell'ultimo rilascio
 byte modo = 0;                       // 0 spento, 1 acceso fisso, 2 lampeggio lento, 3 veloce
@@ -389,8 +389,8 @@ void loop() {
       premutoRecente = true;
       doOnRise();
     }
-    t0 = millis();
-  } else if (premutoRecente && millis() - t0 > TDEB) {
+    finePressione = millis();
+  } else if (premutoRecente && millis() - finePressione > TDEB) {
     premutoRecente = false;
     doOnFall();
   }
@@ -438,7 +438,7 @@ Le regole sono quelle viste:
 | | Breve / lunga al rilascio | Lunga mentre è premuto | Conteggio dei clic |
 | --- | --- | --- | --- |
 | Variabili | `tPress` | `tPress`, `lunga`, `tPasso` | `clic`, `tRil` |
-| Misura | `t0 - tPress` in `doOnFall()` | `t0 - tPress` nel `loop()`, con il pulsante premuto | `millis() - tRil` nel `loop()`, con il pulsante rilasciato |
+| Misura | `finePressione - tPress` in `doOnFall()` | `finePressione - tPress` nel `loop()`, con il pulsante premuto | `millis() - tRil` nel `loop()`, con il pulsante rilasciato |
 | Quando agisce | al rilascio | appena superata la soglia, poi a ogni passo | `TCLICK` dopo l'ultimo clic |
 | Tempi tipici | `TLUNGA` 0,5-1 s | `TLUNGA` 0,4-1 s, passo 50-100 ms | `TCLICK` 300-500 ms |
 | Debounce | millis() con rilascio confermato; `changed()` se disturbato | come a sinistra | come a sinistra, ma con gli spike meglio `changed()` |
