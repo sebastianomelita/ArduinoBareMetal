@@ -268,7 +268,7 @@ void loop() {
   }
 
   // --- compito 2: la pressione lunga, mentre il pulsante è ancora premuto
-  if (premutoRecente && finePressione - tPress >= TLUNGA) {     // premuto da almeno TLUNGA
+  if (pressioneIniziata&& finePressione - tPress >= TLUNGA) {     // premuto da almeno TLUNGA
     if (!lunga) {                            // appena diventata lunga: una volta sola
       lunga = true;
       accesa = true;                         // si regola sempre una lampada accesa
@@ -310,7 +310,7 @@ Le variabili sono due:
 La fine della sequenza si controlla in un compito separato del `loop()`:
 
 ```cpp
-if (clic > 0 && !premutoRecente && millis() - tRil > TCLICK) {
+if (clic > 0 && !pressioneIniziata&& millis() - tRil > TCLICK) {
   comando(clic);       // nessun nuovo clic da TCLICK ms: sequenza finita
   clic = 0;
 }
@@ -346,7 +346,7 @@ const byte LED = 12;
 const unsigned long TDEB   = 50;     // ms di livello basso per confermare il rilascio
 const unsigned long TCLICK = 400;    // pausa massima fra due clic della stessa sequenza
 
-bool premutoRecente = false;                 // lettura "premuto" negli ultimi 50 ms
+bool pressioneIniziata= false;                 // lettura "premuto" negli ultimi 50 ms
 unsigned long finePressione = 0;                // ultima lettura "premuto"
 byte clic = 0;                       // clic contati nella sequenza in corso
 unsigned long tRil = 0;              // istante dell'ultimo rilascio
@@ -390,13 +390,13 @@ void loop() {
       doOnRise();
     }
     finePressione = millis();
-  } else if (premutoRecente && millis() - finePressione > TDEB) {
+  } else if (pressioneIniziata&& millis() - finePressione > TDEB) {
     pressioneIniziata = false;
     doOnFall();
   }
 
   // --- compito 2: fine della sequenza di clic
-  if (clic > 0 && !premutoRecente && millis() - tRil > TCLICK) {
+  if (clic > 0 && !pressioneIniziata&& millis() - tRil > TCLICK) {
     comando(clic);                   // nessun nuovo clic da TCLICK ms: sequenza finita
     clic = 0;
   }
