@@ -33,6 +33,25 @@ Gli esempi usano l'elenco `1 3 5 6 8` (con `N = 8`) e, per la ricerca binaria, l
 
 Il **punto di inserimento** di `x` è la posizione del **primo elemento maggiore o uguale a `x`**: è lì che `x` va messo perché l'elenco resti ordinato. Se `x` è più grande di tutti, il punto di inserimento è `n`, una posizione oltre l'ultimo.
 
+### Quali sono i posti possibili
+
+In un elenco di `n` elementi i posti in cui `x` può andare sono `n + 1`: prima del primo, tra due elementi vicini (`n - 1` posti) e dopo l'ultimo, in coda. Non servono regole diverse per ciascuno: li trova tutti una **regola sola**.
+
+> Il posto giusto è la posizione del **primo elemento non minore di `x`**; se non ce n'è nessuno, è `n`.
+
+Sull'elenco `1 3 5 6 8` (`n = 5`):
+
+| Caso | Quando | Esempio | Posto | Shift (`n - posto`) |
+| --- | --- | --- | --- | --- |
+| In testa | `x <= v[0]` | `x = 0` | 0 | 5, tutti |
+| In mezzo | `v[posto - 1] < x <= v[posto]` | `x = 4` | 2 | 3 |
+| In coda | `x > v[n - 1]` | `x = 9` | 5, cioè `n` | 0 |
+| Già presente | `v[posto] == x` | `x = 5` | 2, prima della copia esistente | 3 |
+| Elenco vuoto | `n == 0` | qualsiasi | 0, in testa e in coda insieme | 0 |
+| Elenco pieno | `n == N` | — | — | l'inserimento va rifiutato |
+
+Gli ultimi tre non sono posti nuovi ma situazioni da tenere presenti. Un valore già presente va **prima** delle copie che ci sono, perché la regola cerca il primo elemento *non minore*; se si vuole metterlo dopo, si usa l'upper bound (più avanti in questa sezione). Con l'elenco vuoto le ricerche non fanno nessun giro e danno 0, quindi non serve un caso speciale. L'elenco pieno, invece, la ricerca non lo vede: il posto esiste, ma manca la cella libera per lo shift, e va controllato **prima** di inserire (sezione 3).
+
 ### Con la ricerca sequenziale
 
 Si scorre l'elenco finché i valori sono minori di `x`:
@@ -60,16 +79,22 @@ La ricerca binaria del **valore esatto** usa un intervallo **chiuso** `v[inf..su
 Per il punto di inserimento, detto **lower bound**, si usa una seconda forma, con l'intervallo **semiaperto** `v[inf..sup-1]`: `sup` indica la prima posizione **esclusa**, e all'inizio vale `n`, una posizione oltre l'ultimo elemento.
 
 ```cpp
-int inf = 0, sup = n;                     // sup = n: una posizione oltre l'ultimo
-while (inf < sup) {
+int inf = 0, sup = n;                     // sup = n e non n - 1: il posto può essere n,
+                                          // dopo l'ultimo (in coda)
+                                          // con n == 0 (elenco vuoto) inf == sup == 0:
+                                          // il ciclo non parte e il posto è 0
+while (inf < sup) {                       // < e non <=: si cerca un posto, che c'è sempre;
+                                          // ci si ferma quando resta un solo candidato
     int med = (inf + sup) / 2;
     if (v[med] < x)
         inf = med + 1;                    // v[med] è troppo piccolo: il posto è dopo med
     else
         sup = med;                        // v[med] >= x: med può essere il posto, lo tengo
+                                          // (con med - 1 lo perderei)
 }
 // qui inf == sup: è il lower bound, cioè il punto di inserimento di x
-bool trovato = (inf < n && v[inf] == x);
+bool trovato = (inf < n && v[inf] == x);  // inf < n per primo: se il posto è in coda,
+                                          // v[n] non fa parte dell'elenco
 ```
 
 Quando `v[med] >= x` non si scrive `sup = med - 1`: `med` potrebbe essere proprio il posto cercato, quindi va tenuto tra i candidati. Il ciclo non si ferma quando incontra `x`, ma va avanti finché resta **un solo candidato** (`inf == sup`).
@@ -154,20 +179,26 @@ Qui il ciclo scende: `j >= 0` è la **guardia di fine corsa** (non si va sotto `
 Se il posto è già stato trovato con la ricerca binaria (il lower bound, `posto = inf`), restano solo lo shift e l'inserimento:
 
 ```cpp
-for (int i = n; i > posto; i--)
-    v[i] = v[i - 1];                      // shift a destra, dall'alto
-v[posto] = x;
-n++;
+if (n < N) {                              // elenco pieno: la ricerca troverebbe comunque
+                                          // un posto, ma lo shift scriverebbe in v[N]
+    for (int i = n; i > posto; i--)       // shift a destra, dall'alto: si parte dalla
+        v[i] = v[i - 1];                  // prima cella libera, v[n], e si scende fino
+                                          // a posto; in coda (posto == n) nessun giro
+    v[posto] = x;                         // x va nel posto liberato
+    n++;                                  // un elemento in più
+}
 ```
 
-La ricerca binaria riduce i confronti, ma gli shift restano gli stessi: nel caso peggiore, inserendo in testa, bisogna spostare tutti gli `n` elementi.
+La ricerca binaria riduce i confronti, ma gli shift restano gli stessi, `n - posto`: nel caso peggiore, inserendo in testa, bisogna spostare tutti gli `n` elementi.
 
-| Caso | Esempio su 1 3 5 6 8 | Shift |
-| --- | --- | --- |
-| In mezzo | `x = 4` → 1 3 4 5 6 8 | 3 |
-| In testa | `x = 0` → 0 1 3 5 6 8 | 5, tutti |
-| In coda | `x = 9` → 1 3 5 6 8 9 | 0 |
-| Elenco pieno (`n == N`) | — | l'inserimento va rifiutato |
+| Caso | Esempio su 1 3 5 6 8 | Posto | Shift |
+| --- | --- | --- | --- |
+| In mezzo | `x = 4` → 1 3 4 5 6 8 | 2 | 3 |
+| In testa | `x = 0` → 0 1 3 5 6 8 | 0 | 5, tutti |
+| In coda | `x = 9` → 1 3 5 6 8 9 | 5 | 0 |
+| Già presente | `x = 5` → 1 3 5 5 6 8 | 2 (lower bound) oppure 3 (upper bound) | 3 oppure 2 |
+| Elenco vuoto | `x = 7` → 7 | 0 | 0 |
+| Elenco pieno (`n == N`) | — | — | l'inserimento va rifiutato |
 
 <a id="s4"></a>
 
@@ -251,6 +282,7 @@ La scelta dipende dall'uso: se l'elenco si consulta molto più spesso di quanto 
 | Lower bound con `inf = med` | quando `inf` e `sup` sono vicini l'intervallo non si riduce più: ciclo infinito | `inf = med + 1` |
 | Lower bound con `sup = n - 1` | se `x` è più grande di tutti il risultato è `n - 1` invece di `n`: il valore finisce prima dell'ultimo | `sup = n` |
 | Inserimento senza controllare `n < N` | scrittura oltre la fine dell'array | `if (n < N)` |
+| Ciclo `do { } while (n < N)` con l'elenco che può partire pieno | il corpo viene eseguito almeno una volta: lo shift scrive in `v[N]` | controllare `n < N` anche dentro il ciclo, oppure usare `while` |
 | Shift a destra partendo dal basso | un valore viene copiato su tutta la parte spostata | lo shift a destra parte dall'alto |
 | Dimenticare `n++` | il valore inserito resta fuori dall'elenco | aggiornare `n` alla fine |
 | In coda + sort: ordinare con `n` vecchio (prima di `n++`) | il valore appena messo in coda resta fuori dall'ordinamento | `n++` prima del sort |
