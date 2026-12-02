@@ -93,7 +93,8 @@ while (inf < sup) {                       // < e non <=: si cerca un posto, che 
                                           // (con med - 1 lo perderei)
 }
 // qui inf == sup: è il lower bound, cioè il punto di inserimento di x
-bool trovato = (inf < n && v[inf] == x);  // inf < n per primo: se il posto è in coda,
+int posto = inf;                          // il risultato è inf, NON med (vedi sotto)
+bool trovato = (inf < n && v[posto] == x); // inf < n per primo: se il posto è in coda,
                                           // v[n] non fa parte dell'elenco
 ```
 
@@ -111,6 +112,24 @@ Quando `v[med] >= x` non si scrive `sup = med - 1`: `med` potrebbe essere propri
 | 4 | 6 | 7 | 6 | 38 | 38 < 40 | `inf = 7`: `inf == sup`, fine |
 
 Il risultato è 7: il 40 andrebbe inserito in `v[7]`, prima del 56. Cercando `x = 56` i giri sono gli stessi e il risultato è ancora 7, ma questa volta `v[7] == 56`: trovato. Nel giro 3 la ricerca incontra il 56 ma non si ferma, perché non sa ancora se c'è un altro 56 più in basso.
+
+#### Perché il risultato è `inf` e non `med`
+
+Nella ricerca del valore esatto il risultato è `med`: ci si ferma nel giro in cui `v[med] == x`, e la posizione trovata è proprio quella appena guardata. Nel lower bound non è così, e il risultato va letto in `inf`.
+
+I due indici hanno ruoli diversi:
+
+- `inf` e `sup` **delimitano i candidati**: il posto giusto sta sempre tra `inf` e `sup`, e a ogni giro l'intervallo si stringe;
+- `med` è solo **il punto in cui si guarda** in quel giro, per decidere quale metà tenere.
+
+Quando il ciclo finisce, `inf == sup`: è rimasto un solo candidato, e quello è il posto. `med`, invece, è il punto guardato **nell'ultimo giro**, prima dell'ultimo aggiornamento, e non è detto che sia il posto. Nella tabella con `x = 40` l'ultimo `med` vale 6, ma il posto è 7: nel giro 4 si è visto che `v[6] = 38` è troppo piccolo, e `inf` è passato a 7.
+
+Ci sono poi due casi in cui `med` non potrebbe mai essere la risposta:
+
+- **in coda**: se `x` è più grande di tutti il posto è `n`, ma `med` è sempre minore di `sup`, quindi non vale mai `n`;
+- **elenco vuoto**: con `n == 0` il ciclo non fa nessun giro e `med` non viene nemmeno calcolato; `inf` vale 0, che è il posto giusto.
+
+Per questo, dopo il ciclo, si scrive `posto = inf` (oppure `sup`, che ha lo stesso valore).
 
 Le due forme a confronto:
 
@@ -280,6 +299,7 @@ La scelta dipende dall'uso: se l'elenco si consulta molto più spesso di quanto 
 | Ricerca del posto con `v[j] < x && j < n` | se `x` è più grande di tutti si legge `v[n]` | `j < n && v[j] < x` |
 | Lower bound (`sup = n`, `inf < sup`) con `sup = med - 1` | si scarta un candidato che poteva essere quello giusto: cercando 72 si ottiene 7 invece di 8 | `sup = med` |
 | Lower bound con `inf = med` | quando `inf` e `sup` sono vicini l'intervallo non si riduce più: ciclo infinito | `inf = med + 1` |
+| Lower bound: usare `med` come posto dopo il ciclo | `med` è l'ultimo punto guardato, non il posto: con `x = 40` dà 6 invece di 7; in coda non vale mai `n` | `posto = inf` |
 | Lower bound con `sup = n - 1` | se `x` è più grande di tutti il risultato è `n - 1` invece di `n`: il valore finisce prima dell'ultimo | `sup = n` |
 | Inserimento senza controllare `n < N` | scrittura oltre la fine dell'array | `if (n < N)` |
 | Ciclo `do { } while (n < N)` con l'elenco che può partire pieno | il corpo viene eseguito almeno una volta: lo shift scrive in `v[N]` | controllare `n < N` anche dentro il ciclo, oppure usare `while` |
