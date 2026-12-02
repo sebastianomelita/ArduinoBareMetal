@@ -3,7 +3,7 @@
 
 ## **CONSIDERAZIONI GENERALI SULLA GESTIONE DEI TASK**
 
-<img src="img\applicazMicro.jpg" alt="alt text" width="1000">
+<img src="img/applicazMicro.jpg" alt="alt text" width="1000">
 
 La logica degli algoritmi può essere pensata essenzialmente in due maniere: ad **eventi** e in modo **sequenziale**. 
 
@@ -32,7 +32,7 @@ In **definitiva**, **non** adoperando, per adesso, tecniche di programmazione **
 - se i task procedono in maniera **parallela** e indipendente allora si possono pianificare in modo **indipendente** soltanto se si mandano in esecuzione su **thread separati**, all'interno di un **loop() dedicato**, assegnato solamente a loro.
 - se i task procedono in maniera **parallela** ma non del tutto indipendente, perchè capita che uno rimane in attesa del risultato dell'altro prima di andare avanti, allora bisogna trovare il modo di **sincronizzarli** con delle istruzioni di **attesa**, non fisse come le ```delay()```, ma dinamiche e legate all'accadere di un certo evento. Un evento è sempre segnalato dalla verità di una certa **condizione**, valutabile da una istruzione come ```waitUntil(c)```, dove ```c``` è la condizione.
 
-<img src="img\task.jpg" alt="alt text" width="1000">
+<img src="img/task.jpg" alt="alt text" width="1000">
 
 ## **Attivazione di una logica qualsiasi sul fronte di salita**
 
@@ -226,7 +226,7 @@ Per consultare dettagli sulla sua implementazione vedi [Timer basati sul polling
 
 ## **PULSANTI CON MEMORIA E SENZA MEMORIA**
 
-<img src="img\pulsanti.jpg" alt="alt text" width="1000">
+<img src="img/pulsanti.jpg" alt="alt text" width="1000">
 
 ### **CONTEGGIO DEL NUMERO DI PRESSIONI DI UN TASTO**
 
@@ -573,7 +573,7 @@ Simulazione online su Esp32 con Wowki del codice precedente: https://wokwi.com/p
 
 ## **PULSANTI TOGGLE BASATI SU INTERRUPT**
 
-<img src="img\interruptPulsante.jpg" alt="alt text" width="1200">
+<img src="img/interruptPulsante.jpg" alt="alt text" width="1200">
 
 ### **Pulsante toggle basato su interrupts e con debounce basato sui delay()**
 
@@ -1345,13 +1345,13 @@ Si noti che, sia per timer HW che per timers SW, l'**ordine di apparizione** dei
 Esistono varie tipologie di encoder con numeri di step variabili e meccanismi interni differenti.
 I più comuni ed economici reperibili in giro, basano il loro funzionamento su due switch interni che mutano il loro stato sulla base di una ruota dentata.
 
-<img src="img\encoder2.jpg" alt="alt text" width="300">
+<img src="img/encoder2.jpg" alt="alt text" width="300">
 
 L’ordine con il quale questi switch vengono aperti o chiusi, cioè chi si apre prima o dopo, determina il senso di rotazione.
 
 Un esempio di encoder rotativo potrebbe essere la rotellina del mouse, o la manopola del volume di alcuni impianti HiFi digitali.
 
-<img src="img\encoder.svg" alt="alt text" width="300">
+<img src="img/encoder.svg" alt="alt text" width="300">
 
 Pins:
 - **CLK.**	Pin che utilizzeremo per conteggiare le **variazioni di stato**
@@ -1362,7 +1362,7 @@ Pins:
 
 Il modulo KY-040 include due **resistori pull-up** interni che collegano i pin CLK e DT a VCC. La simulazione solleva sempre questi pin, anche se si lascia fluttuante il pin VCC.
 
-<img src="img\wokwi-ky-040-timing-cd6fe446378352c1416ef8817f1e5abf.webp" alt="alt text" width="600">
+<img src="img/wokwi-ky-040-timing-cd6fe446378352c1416ef8817f1e5abf.webp" alt="alt text" width="600">
 
 L'encoder rotativo offre due **modalità di interazione**:
 - **Rotazione**: è possibile ruotare la manopola facendo clic sulle frecce. La freccia superiore lo ruota di un passo in senso orario, mentre la freccia inferiore lo ruota di un passo in senso antiorario. La rotazione della manopola produrrà segnali digitali sui pin DT e CLK, come spiegato di seguito.
@@ -1496,7 +1496,7 @@ Gli encoder differenziali, poichè internamente sono dei normalissimi interrutto
 
 ## **JOISTICK ANALOGICO**
 
-<img src="img\A85262_Joystick-Module_3.webp" alt="alt text" width="300">
+<img src="img/A85262_Joystick-Module_3.webp" alt="alt text" width="300">
 
 Pins:
 - **Vcc.** Alimentazione positiva
@@ -1510,14 +1510,14 @@ Il joistick è realizzando combinando, su due assi separati ed ortogonali, due p
 La tensione in uscita al partitore rappresenta la quantità della rotazione e deve misurata dal microcontrollore tramite una periferica **ADC** di conversione del segnale da analogico a digitale. L'ADC è collegato di base a tutte le porte analogiche di un microcontrollore. 
 
 
-<img src="img\joyrange.png" alt="alt text" width="900">
+<img src="img/joyrange.png" alt="alt text" width="900">
 
 La **quantizzazione** della conversione per la maggior parte dell MCU, come Arduino o ESP32, è a 10 bit, circostanza che limita la risoluzione della misura a 1024 **livelli di tensione**, e quindi saranno dello stesso numero anche i diversi campioni di rotazione misurabili con una escursione da un estremo all'altro di uno dei due assi del joistick.
 
 
 Anche se sembra strano, l'ADC a 10 bit di Arduino (1024 valori) è più preciso e affidabile di quello a 12 bit dell'ESP32 (4096 valori). La quantizzazzione nella MCU ESP32 è sensibilmente non lineare, soprattutto in prossimità dei valori estremi. In sostanza, ciò significa che l'ESP32 non è in grado di distinguere un segnale di 3,2 V e 3,3 V: il valore misurato sarà lo stesso (4095). Allo stesso modo, l'ESP32 non distinguerà tra un segnale 0 V e 0,2 V per piccole tensioni. Si può provare a calibrare l'ADC per ridurre le non linearità attarverso un mappaggio SW, come decritto [quì](https://github.com/e-tinkers/esp32-adc-calibrate).
 
-<img src="img\ESP32 Joystick Interfacing.webp" alt="alt text" width="500">
+<img src="img/ESP32 Joystick Interfacing.webp" alt="alt text" width="500">
 
 ```C++
 #define VERT_PIN A3

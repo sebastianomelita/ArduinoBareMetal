@@ -24,7 +24,7 @@ Sia che venga notificato con un interrupt, sia che venga rilevato dall'appplicaz
 
 ### **Fasi di un  algoritmo di controllo**
 
-<img src="img\applicazMicro.jpg" alt="alt text" width="1000">
+<img src="img/applicazMicro.jpg" alt="alt text" width="1000">
 
 In definitiva, se il nostro **"sensore"** è un pulsante, dovremmo vedere la pressione del pulsante come un generico **evento di input** al quale il microcontrollore **risponde** generando un **output** dopo avere **elaborato una logica di comando**. Possiamo interpretare **la logica di comando** come l’algoritmo che genera la risposta all’evento.
 

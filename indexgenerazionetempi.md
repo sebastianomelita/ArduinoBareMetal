@@ -2,7 +2,7 @@
 
 # **CONSIDERAZIONI GENERALI SULLA GESTIONE DEI TASK**
 
-<img src="img\applicazMicro.jpg" alt="alt text" width="1000">
+<img src="img/applicazMicro.jpg" alt="alt text" width="1000">
 
 ## **Logica sequenziale e logica ad eventi**
 
@@ -47,7 +47,7 @@ In **definitiva**, **non** adoperando, per adesso, tecniche di programmazione **
 - se i task procedono in maniera **parallela** e indipendente allora si possono pianificare in modo **indipendente** soltanto se si mandano in esecuzione su **thread separati**, all'interno di un **loop() dedicato**, assegnato solamente a loro.
 - se i task procedono in maniera **parallela** ma non del tutto indipendente, perchè capita che uno rimane in attesa del risultato dell'altro prima di andare avanti, allora bisogna trovare il modo di **sincronizzarli** con delle istruzioni di **attesa**, non fisse come le ```delay()```, ma dinamiche e legate all'accadere di un certo evento. Un evento è sempre segnalato dalla verità di una certa **condizione**, valutabile da una istruzione come ```waitUntil(c)```, dove ```c``` è la condizione.
 
-<img src="img\task.jpg" alt="alt text" width="1000">
+<img src="img/task.jpg" alt="alt text" width="1000">
 
 
 1. [Funzioni di tempo](timefunc.md)

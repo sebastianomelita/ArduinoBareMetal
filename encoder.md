@@ -5,13 +5,13 @@
 Esistono varie tipologie di encoder con numeri di step variabili e meccanismi interni differenti.
 I più comuni ed economici reperibili in giro, basano il loro funzionamento su due switch interni che mutano il loro stato sulla base di una ruota dentata.
 
-<img src="img\encoder2.jpg" alt="alt text" width="300">
+<img src="img/encoder2.jpg" alt="alt text" width="300">
 
 L’ordine con il quale questi switch vengono aperti o chiusi, cioè chi si apre prima o dopo, determina il senso di rotazione.
 
 Un esempio di encoder rotativo potrebbe essere la rotellina del mouse, o la manopola del volume di alcuni impianti HiFi digitali.
 
-<img src="img\encoder.svg" alt="alt text" width="300">
+<img src="img/encoder.svg" alt="alt text" width="300">
 
 Pins:
 - **CLK.**	Pin che utilizzeremo per conteggiare le **variazioni di stato**
@@ -20,14 +20,14 @@ Pins:
 - **+5V.** 	di Arduino
 - **GND.**	GND di Arduino
 
-Il modulo KY-040 include due **resistori pull-up** interni che collegano i pin a_current e DT a VCC. La simulazione solleva sempre questi pin, anche se si lascia fluttuante il pin VCC.
+Il modulo KY-040 include due **resistori pull-up** interni che collegano i pin CLK e DT a VCC. La simulazione solleva sempre questi pin, anche se si lascia fluttuante il pin VCC.
 
 L'encoder rotativo offre due **modalità di interazione**:
 - **Rotazione**: è possibile ruotare la manopola facendo clic sulle frecce. La freccia superiore lo ruota di un passo in senso orario, mentre la freccia inferiore lo ruota di un passo in senso antiorario. La rotazione della manopola produrrà segnali digitali sui pin DT e CLK, come spiegato di seguito.
 - **Pulsante**: fare clic sulla manopola per premere il pulsante. Mentre è premuto, il pulsante collega il pin SW con il pin GND.
 Ogni volta che l'utente ruota la manopola, viene prodotto un serie di segnali sui pin DT e CLK.
 
-<img src="img\tansitions.jpg" alt="alt text" width="600">
+<img src="img/tansitions.jpg" alt="alt text" width="600">
 
 La **fisica interna** del dispositivo fa si che, per stabilire il numero di scatti e il verso di rotazione dall'osservazione dei due ingressi A e B, bisogna esaminare **almeno due gruppi** di valori consecutivi al fine di isolare il **fronte** di un piedino e il **valore** di un altro.
 
@@ -37,11 +37,11 @@ Alla luce di ciò, la valutazione di  numero di **scatti** e **verso** delle rot
    
 - **Macchina a stati finiti**. E' una tecnica che per adesso non tratteremo.
 
-<img src="img\wokwi-ky-040-timing-cd6fe446378352c1416ef8817f1e5abf.webp" alt="alt text" width="800">
+<img src="img/wokwi-ky-040-timing-cd6fe446378352c1416ef8817f1e5abf.webp" alt="alt text" width="800">
 
 Per cominciare, ed essere subito operativi, usiamo la tecnica della **transizione pilota**, e tra tutte scegliamo la transizione in FALLING del piedino A per selezionare la **transizione** che indica lo **scatto** e il valore del piedino B per stabilire il **verso** della rotazione:
 - La rotazione in **senso orario** fa sì che il pin **CLK** si abbassi **prima**, mentre il pin DT si abbassi dopo.
-- La rotazione in **senso antiorario** fa sì che il pin **DT** si abbassi **prima**, mentre il pin a_current si abbassi dopo.
+- La rotazione in **senso antiorario** fa sì che il pin **DT** si abbassi **prima**, mentre il pin CLK si abbassi dopo.
 
 ## **TECNICA DELLA TRANSIZIONE PILOTA**
 
@@ -164,7 +164,7 @@ Per quanto riguarda le sezioni critiche si può approfondire in [sezioni critich
 
 ### **Encoder rotativo e rimbalzi**
 
-<img src="img\rotary_2.png" alt="alt text" width="1000">
+<img src="img/rotary_2.png" alt="alt text" width="1000">
 
 In realtà, i decoder rotativi, essendo realizzati con interruttori, sono soggetti al fenomeno dei rimbalzi tipici di tutti gli interruttori. 
 
@@ -299,7 +299,7 @@ Simulazione online su ESP32 di una del codice precedente con Wowki: https://wokw
 
 ## **TECNICA DELLA TABELLA DI TRANSIZIONE**
 
-<img src="img\babatable.png" alt="alt text" width="1400">
+<img src="img/babatable.png" alt="alt text" width="1400">
 
 Negli esempi che vedremo a seguire hanno tutti in comune il procedimento di ricevere 4 sequenze complete prima di prendere una decisione riguardo al verso dello scatto proprio sull'ultima. Sembrerebbe esserci un'attesa nella decisione, ma questa in realtà è solamente apparente perchè ogni nuova sequenza si ottiene shiftando la precedente di appena 1 bit, e non come sembra, creandone una nuova ogni 4 bit ricevuti. Alla fine, il **ritardo complessivo** è sempre di **4 bit**, corrispondenti ad una **sequenza BABA**.
 
@@ -315,9 +315,9 @@ Una **variazione di velocità** causa una modifica dello sfasamento dei segnali 
 
 In **direzione CW** il fronte di **discesa** di CK "vede" un **valore alto** di DT. In **direzione CCW** il fronte di **discesa** di CK "vede" un **valore basso** di DT.
 
-<img src="img\Incremental_directional_encoder.gif" alt="alt text" width="400">
+<img src="img/Incremental_directional_encoder.gif" alt="alt text" width="400">
 
-<img src="img\QuadratureOscillatingShaft.png" alt="alt text" width="600">
+<img src="img/QuadratureOscillatingShaft.png" alt="alt text" width="600">
 
 Sopra sono rappresentati i segnali in quadratura di un **albero oscillante**. Si può identificare la direzione il **senso orario** (CW) da 'Data (DT)' sul fronte di **discesa** di un segnale 'Clock (CK)' che vede un **DT basso**. Quando l'albero **cambia direzione**, allora **rallenta** e inverte, in senso antiorario (CCW) modificando l'ampiezza e la fase dell'impulso in modo che ill fronte di **discesa** del segnale 'Clock (CK)' adesso veda un **DT alto**.
 
@@ -526,7 +526,7 @@ Simulazione online su ESP32 di una del codice precedente con Wowki: https://wokw
 
 Tratto da http://www.technoblogy.com/show?1YHJ
 
-<img src="img\staticdebounce.png" alt="alt text" width="500">
+<img src="img/staticdebounce.png" alt="alt text" width="500">
 
 La figura si riferisce ad una **rotazione oraria** in cui ad **ogni transizione di A** viene copiato in C il valore corrente di B. Eventuali rimbalzi non modificano il valore di C perchè questo rimane influenzato solo dal valore raggiunto dal primo fronte del treno di rimbalzi di A perchè per i successivi B ha lo stesso valore di C e la condizione falsa sull'if è efficace a filtrarli. In questo caso si può notare che A e B assumono sempre lo **valori diversi** e il pattern corrispondente, **a cavallo** di una transizione di A, è prima 1 1 1 0 CW e 0 0 0 1 CCW.
 
