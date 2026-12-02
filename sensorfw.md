@@ -166,6 +166,7 @@ void loop() {
 
 ## Fasi in Python WiFi (payload non compattato)
 
+{% raw %}
 ``` Python
 import time
 import paho.mqtt.client as mqtt
@@ -221,6 +222,7 @@ while True:
         
         last_sent_time = current_time
 ```
+{% endraw %}
 
 ## Fasi in Python LoRaWAN (payload compattato)
 
