@@ -131,7 +131,7 @@ Ci sono poi due casi in cui `med` non potrebbe mai essere la risposta:
 
 Per questo, dopo il ciclo, si scrive `posto = inf` (oppure `sup`, che ha lo stesso valore).
 
-Per seguire tutto passo per passo, con la riga di codice attiva evidenziata e le fasi separate (inizializzazione, ricerca del posto, risultato, controllo dello spazio, shift, inserimento), apri la [simulazione interattiva](simulazione_lower_bound.html). Ci sono già pronti tutti i casi: in mezzo, in testa, in coda, valore già presente, elenco vuoto ed elenco pieno.
+Per seguire la ricerca passo per passo, divisa nelle sue tre fasi (inizializzazione, ricerca del posto, risultato) e con l'istruzione attiva evidenziata, apri la [simulazione interattiva](simulazione_lower_bound.html). Per ogni fase la simulazione spiega a che cosa serve e a che cosa servono le sue istruzioni. Ci sono già pronti tutti i casi: in mezzo, in testa, in coda, valore già presente ed elenco vuoto.
 
 Le due forme a confronto:
 
