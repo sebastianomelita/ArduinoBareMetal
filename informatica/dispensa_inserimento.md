@@ -221,6 +221,86 @@ La ricerca binaria riduce i confronti, ma gli shift restano gli stessi, `n - pos
 | Elenco vuoto | `x = 7` → 7 | 0 | 0 |
 | Elenco pieno (`n == N`) | — | — | l'inserimento va rifiutato |
 
+### Un esempio completo: cercare il posto per inserire (lower bound)
+
+Il programma seguente inserisce i valori uno alla volta in un elenco ordinato che parte con 5 elementi, finché non è pieno. A ogni giro del `do-while`:
+
+1. stampa i valori presenti;
+2. legge da tastiera il valore `x` da inserire;
+3. cerca il posto con la ricerca binaria del **lower bound**: `posto` è il primo elemento non minore di `x`, oppure `n` se `x` è più grande di tutti;
+4. avvisa l'utente della posizione di inserimento;
+5. fa lo **shift a destra** degli elementi da `posto` in poi, partendo dall'alto, mette `x` nel posto liberato e aumenta `n`.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+void stampa(int v[], int n) {
+    for (int i = 0; i < n; i++)
+        cout << v[i] << " ";
+    cout << endl;
+}
+
+int main() {
+    const int N = 8;
+    int v[N] = {1, 3, 5, 6, 8};
+    int n = 5;                                // elementi presenti
+    int x;
+
+    do {
+        cout << "elenco: ";
+        stampa(v, n);
+        cout << "valore da inserire: ";
+        cin >> x;
+
+        // 1) ricerca binaria del posto (lower bound): primo elemento >= x, oppure n
+        int inf = 0, sup = n;                 // sup = n: il posto può essere in coda
+        while (inf < sup) {
+            int med = (inf + sup) / 2;
+            if (v[med] < x)
+                inf = med + 1;                // il posto è dopo med
+            else
+                sup = med;                    // med può essere il posto, lo tengo
+        }
+        int posto = inf;                      // il risultato è inf, non med
+        cout << x << " va inserito in posizione " << posto << endl;
+
+        // 2) shift a destra da n fino a posto, partendo dall'alto
+        for (int i = n; i > posto; i--)
+            v[i] = v[i - 1];
+        v[posto] = x;                         // 3) inserimento
+        n++;                                  // 4) un elemento in più
+    } while (n < N);                          // finché c'è spazio
+
+    cout << "elenco pieno: ";
+    stampa(v, n);
+    return 0;
+}
+```
+
+Un esempio di esecuzione, che passa per i tre posti tipici (in mezzo, in testa, in coda):
+
+```text
+elenco: 1 3 5 6 8
+valore da inserire: 4
+4 va inserito in posizione 2
+elenco: 1 3 4 5 6 8
+valore da inserire: 0
+0 va inserito in posizione 0
+elenco: 0 1 3 4 5 6 8
+valore da inserire: 9
+9 va inserito in posizione 7
+elenco pieno: 0 1 3 4 5 6 8 9
+```
+
+Rispetto all'esempio della [dispensa sulla ricerca](dispensa_ricerca.md) (sezione 4), che cerca un valore per cancellarlo, cambiano tre cose:
+
+- la ricerca non restituisce mai -1: il posto **c'è sempre**, anche quando `x` non è nell'elenco;
+- la ricerca è il lower bound (`sup = n`, `while (inf < sup)`, `sup = med`) e il risultato si legge in `inf`, non in `med` (sezione 2);
+- dopo la ricerca c'è uno shift a **destra** dall'alto, invece che a sinistra dal basso.
+
+Il `do-while` esegue il corpo almeno una volta: qui va bene perché l'elenco parte con 5 elementi su 8, ma se potesse partire pieno bisognerebbe controllare `n < N` anche dentro il ciclo (sezione 7). La stessa ricerca si può seguire passo per passo nella [simulazione interattiva](https://sebastianomelita.github.io/ArduinoBareMetal/informatica/simulazione_lower_bound.html).
+
 <a id="s4"></a>
 
 ## 4. Inserimento in coda e riordino con un sort
