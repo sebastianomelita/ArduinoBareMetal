@@ -165,6 +165,88 @@ La formula più intuitiva per l'elemento centrale è `(inf + sup) / 2`, ma con a
 
 Con `inf = 1 500 000 000` e `sup = 2 000 000 000`, per esempio, `inf + sup = 3 500 000 000` non sta in un `int`. La formula `inf + (sup - inf) / 2` calcola lo stesso valore (1 750 000 000) senza mai superare `sup`, perché somma a `inf` solo metà della **distanza** tra i due indici. Gli esempi di questa dispensa usano `(inf + sup) / 2`, più semplice da leggere: con elenchi di qualche migliaio di elementi le due formule danno sempre lo stesso risultato. Con elenchi molto grandi, invece, va usata `inf + (sup - inf) / 2`.
 
+### Un esempio completo: cercare per cancellare
+
+La ricerca binaria del valore esatto serve, per esempio, a **cancellare** un valore da un elenco ordinato. Il programma seguente cancella i valori uno alla volta, finché l'elenco non è vuoto. A ogni giro del `do-while`:
+
+1. stampa i valori presenti;
+2. legge da tastiera il valore `x` da cancellare;
+3. lo cerca con la ricerca binaria: `pos` è la sua posizione (`pos >= 0`, anche 0 è una posizione valida), oppure -1 se non c'è;
+4. se lo trova, avvisa l'utente della posizione e lo cancella con uno **shift a sinistra** a partire da `pos`, partendo dal basso, poi diminuisce `n` (è la cancellazione ordinata della [dispensa su cancellazione e modifica](dispensa_cancellazione_modifica.md)).
+
+```cpp
+#include <iostream>
+using namespace std;
+
+void stampa(int v[], int n) {
+    for (int i = 0; i < n; i++)
+        cout << v[i] << " ";
+    cout << endl;
+}
+
+int main() {
+    const int N = 10;
+    int v[N] = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};
+    int n = N;                                // elementi presenti
+    int x;
+
+    do {
+        cout << "elenco: ";
+        stampa(v, n);
+        cout << "valore da cancellare: ";
+        cin >> x;
+
+        // 1) ricerca binaria del valore esatto: pos = posizione di x, oppure -1
+        int inf = 0, sup = n - 1, pos = -1;   // sup = n - 1: l'elenco si accorcia
+        while (inf <= sup && pos == -1) {
+            int med = (inf + sup) / 2;
+            if (v[med] == x)
+                pos = med;                    // trovato
+            else if (v[med] < x)
+                inf = med + 1;                // scarto la metà sinistra
+            else
+                sup = med - 1;                // scarto la metà destra
+        }
+
+        if (pos != -1) {
+            cout << x << " trovato in posizione " << pos << endl;
+            // 2) shift a sinistra da pos, partendo dal basso
+            for (int i = pos; i < n - 1; i++)
+                v[i] = v[i + 1];
+            n--;                              // 3) un elemento in meno
+        } else
+            cout << x << " non presente" << endl;
+    } while (n > 0);                          // finché ci sono elementi
+
+    cout << "elenco vuoto" << endl;
+    return 0;
+}
+```
+
+Un esempio di esecuzione:
+
+```text
+elenco: 2 5 8 12 16 23 38 56 72 91
+valore da cancellare: 56
+56 trovato in posizione 7
+elenco: 2 5 8 12 16 23 38 72 91
+valore da cancellare: 2
+2 trovato in posizione 0
+elenco: 5 8 12 16 23 38 72 91
+valore da cancellare: 40
+40 non presente
+elenco: 5 8 12 16 23 38 72 91
+valore da cancellare: 91
+91 trovato in posizione 7
+elenco: 5 8 12 16 23 38 72
+...
+```
+
+Due osservazioni:
+
+- `sup` parte da `n - 1` **a ogni giro**: dopo ogni cancellazione l'elenco si accorcia, e la ricerca deve guardare solo gli elementi rimasti, non tutti gli `N`;
+- qui serve il **valore esatto**: se `x` non c'è non c'è niente da cancellare, e la ricerca lo dice con -1. Per **inserire**, invece, serve il **posto** in cui mettere `x`, che esiste sempre: è un'altra forma della ricerca binaria, il *lower bound*, con un esempio completo analogo a questo nella [dispensa sull'inserimento](dispensa_inserimento.md) (sezione 3).
+
 <a id="s5"></a>
 
 ## 5. Prima e ultima occorrenza
