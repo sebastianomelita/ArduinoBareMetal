@@ -66,6 +66,39 @@ Dopo lo shift, `v[n - 1]` contiene ancora una copia dell'ultimo valore, ma con `
 | In coda | `x = 8` → 1 3 5 6 | 0: basta `n--` |
 | `x` non c'è | `x = 4` → 1 3 5 6 8 | 0: l'elenco non cambia |
 
+### Con la ricerca binaria
+
+La ricerca di `x` è la parte che cambia di più al crescere dell'elenco: la sequenziale arriva a `n` confronti, la binaria a circa `log₂ n`. Per cancellare serve sapere se `x` **c'è** e dove, quindi si usa la ricerca binaria del **valore esatto** (dispensa sulla ricerca, sezione 4): `pos` è la posizione di `x`, oppure -1 se non c'è.
+
+```cpp
+int inf = 0, sup = n - 1, pos = -1;      // 1) ricerca binaria del valore esatto
+while (inf <= sup && pos == -1) {
+    int med = (inf + sup) / 2;
+    if (v[med] == x)
+        pos = med;                        // trovato
+    else if (v[med] < x)
+        inf = med + 1;                    // x è nella metà alta
+    else
+        sup = med - 1;                    // x è nella metà bassa
+}
+if (pos != -1) {                          // trovato in v[pos]
+    for (int i = pos; i < n - 1; i++)     // 2) shift a sinistra, dal basso
+        v[i] = v[i + 1];
+    n--;                                  // 3) un elemento in meno
+}
+```
+
+Le fasi sono le stesse; cambia solo la ricerca:
+
+- `sup` parte da `n - 1`, l'ultimo elemento **presente**, non da `N - 1`: le celle oltre `v[n - 1]` non fanno parte dell'elenco;
+- il controllo "trovato" non è più `p < n && v[p] == x` ma `pos != -1`: la ricerca del valore esatto lo dice da sola;
+- `pos` può valere anche 0 (cancellazione in testa): il controllo giusto è `pos != -1`, non `pos > 0`;
+- gli shift restano gli stessi della versione sequenziale: la binaria fa risparmiare confronti, non spostamenti.
+
+Nella dispensa sulla ricerca c'è un programma completo che cancella i valori uno alla volta con questa tecnica, finché l'elenco non è vuoto.
+
+Si potrebbe usare anche il lower bound (dispensa sull'inserimento), che dà il primo elemento non minore di `x`, e poi controllare `pos < n && v[pos] == x`, come nella versione sequenziale. Per cancellare un solo valore, però, la ricerca del valore esatto è la più diretta; il lower bound diventa utile per cancellare **tutte** le occorrenze (sezione 3).
+
 <a id="s3"></a>
 
 ## 3. Cancellare tutte le occorrenze
@@ -99,7 +132,27 @@ I due `for` di ricerca hanno la stessa forma: una guardia di fine corsa (`p < n`
 
 Con tre cancellazioni separate gli shift sarebbero 4 + 3 + 2 = 9; con lo shift di `k` sono 2. Se `x` non c'è, `k` vale 0: lo shift copia ogni elemento su se stesso e `n` non cambia. Si può comunque evitare il lavoro inutile con un `if (k > 0)`.
 
-`p` e `q` si possono trovare anche con la ricerca binaria: sono il **lower bound** e l'**upper bound** di `x` (dispensa sull'inserimento).
+`p` e `q` si possono trovare anche con la ricerca binaria: sono il **lower bound** e l'**upper bound** di `x` (dispensa sull'inserimento). Le due ricerche differiscono solo nel confronto (`<` per il lower bound, `<=` per l'upper bound):
+
+```cpp
+int inf = 0, sup = n;                     // 1) lower bound: p = primo elemento non minore di x
+while (inf < sup) {
+    int med = (inf + sup) / 2;
+    if (v[med] < x) inf = med + 1;
+    else            sup = med;
+}
+int p = inf;
+inf = p; sup = n;                         // 2) upper bound: q = primo elemento maggiore di x
+while (inf < sup) {                       //    (si può partire da p: prima non ci sono x)
+    int med = (inf + sup) / 2;
+    if (v[med] <= x) inf = med + 1;
+    else             sup = med;
+}
+int q = inf;
+// 3) e 4) come sopra: k = q - p, shift di k posizioni, n -= k
+```
+
+Con `1 3 5 5 5 6 8` e `x = 5` si ottengono `p = 2` e `q = 5`, gli stessi indici della versione sequenziale; se `x` non c'è, `p == q` e `k` vale 0.
 
 <a id="s4"></a>
 
@@ -246,7 +299,7 @@ Nella cancellazione l'ultimo elemento si sposta nel buco: un solo assegnamento i
 
 | Operazione | Ricerca | Spostamenti nel caso peggiore | Attenzione a |
 | --- | --- | --- | --- |
-| Cancellazione ordinata | ricerca di `x` | `n - 1` shift a sinistra, dal basso | `i < n - 1`; `n--`; se `x` non c'è, nulla |
+| Cancellazione ordinata | ricerca di `x`: sequenziale (fino a `n` confronti) o binaria (circa `log₂ n`) | `n - 1` shift a sinistra, dal basso | `i < n - 1`; `n--`; se `x` non c'è, nulla |
 | Cancellazione di tutte le occorrenze | `p` e `q` | `n - k` shift di `k` posizioni | `v[i] = v[i + k]`, `i < n - k`; `n -= k` |
 | Modifica diretta | nessuna: si conosce `p` | `n - 1` shift in una sola direzione | decidere la direzione prima di sovrascrivere `v[p]` |
 | Cancellazione con `INT_MAX` + bubble sort | ricerca di `x` | un ordinamento completo | sort su tutti gli `n`, poi `n--`; `INT_MAX` non deve essere un valore vero |
@@ -261,6 +314,8 @@ Nella cancellazione l'ultimo elemento si sposta nel buco: un solo assegnamento i
 | --- | --- | --- |
 | Shift a sinistra partendo dall'alto | lo stesso valore viene copiato su tutta la parte spostata | a sinistra si parte dal basso, da `v[p]` |
 | Shift della cancellazione con `i < n` | l'ultimo giro legge `v[n]`, che non fa parte dell'elenco (oltre la fine dell'array se `n == N`) | `i < n - 1` |
+| Ricerca binaria della cancellazione con `sup = N - 1` | la ricerca guarda anche le celle oltre `v[n - 1]`, che non fanno parte dell'elenco | `sup = n - 1` |
+| Ricerca binaria della cancellazione con il controllo `pos > 0` | un valore trovato in `v[0]` non viene cancellato | `pos != -1` |
 | Cancellare senza controllare che `x` ci sia | si cancella il primo elemento maggiore di `x` (o, se `x` è più grande di tutti, l'ultimo, con il solo `n--`) | `if (p < n && v[p] == x)` |
 | Dimenticare `n--` (o `n -= k`) | l'ultimo valore compare due volte | aggiornare `n` alla fine |
 | Tutte le occorrenze con tre cancellazioni in un ciclo che fa `p++` dopo ogni cancellazione | il valore scalato in `v[p]` non viene ricontrollato: alcune occorrenze restano | un solo shift di `k`, oppure non avanzare `p` dopo una cancellazione |
