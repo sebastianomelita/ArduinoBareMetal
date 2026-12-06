@@ -17,9 +17,21 @@ Oggi l'AI non serve più solo a rispondere a domande: un **agente** può lavorar
 
 | | Dispensa | Di cosa parla |
 |---|---|---|
-| 3 | [Lessico tecnico per contenitori elettronici](Lessico%20tecnico%20per%20contenitori%20elettronici.md) | Il vocabolario tecnico per descrivere un contenitore elettronico: serve anche per scrivere istruzioni precise all'agente |
-| 4 | [Contenitore per nodo LoRaWAN – foglio di lavorazione](dispensa-contenitore-lorawan.md) | Progetto passo per passo del contenitore (varianti a muro e su palo), verifiche e stampa 3D, configurazione dell'assistente di SolidCraft via ACP e prompt di esempio |
-| 5 | [Esercitazioni sui fogli di lavorazione](esercitazioni-fogli-di-lavorazione.md) | Esercitazioni pratiche basate sui fogli di lavorazione |
+| 3 | [Lessico tecnico per contenitori elettronici](lessico-tecnico-contenitori.md) | Comandi CAD, nomi delle parti, quote e modo di formulare un'istruzione tecnica: serve anche per scrivere richieste precise all'agente |
+| 4 | [Contenitore per nodo LoRaWAN – foglio di lavorazione](dispensa-contenitore-lorawan.md) | Progetto passo per passo del contenitore (varianti a muro e su palo), verifiche e stampa 3D, configurazione dell'assistente di SolidCraft via ACP (Claude Code, Gemini, Antigravity) e prompt di esempio |
+| 5 | [Esercitazioni – Comporre un foglio di lavorazione per scatole](esercitazioni-fogli-di-lavorazione.md) | Il metodo in sette passi e sei esercizi risolti di difficoltà crescente, fino alla revisione critica di un foglio scritto male |
+
+---
+
+## Guida rapida: collegare un agente a SolidCraft
+
+| Agente | Dove si installa | Comando in SolidCraft | Istruzioni |
+|---|---|---|---|
+| **Claude Code** | Ubuntu (WSL) | `wsl.exe claude-agent-acp` | [Dispensa 4, sezione 9](dispensa-contenitore-lorawan.md#9-configurazione-dellassistente-acp) |
+| **Gemini CLI** | Ubuntu (WSL) | `wsl.exe gemini --acp` | [Dispensa 4, Gemini](dispensa-contenitore-lorawan.md#usare-google-gemini-come-agente) |
+| **Google Antigravity** | Windows | `C:\Users\<utente>\AppData\Local\agy\bin\agy.exe acp` | [Dispensa 4, Antigravity](dispensa-contenitore-lorawan.md#usare-google-antigravity-come-agente) (procedura provata) |
+
+> Cosa succede "dietro le quinte" quando SolidCraft avvia l'agente (ACP, MCP, contesto, credenziali) è spiegato nel caso di studio della dispensa 1.
 
 ---
 
