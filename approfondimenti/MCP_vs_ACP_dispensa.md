@@ -411,7 +411,9 @@ L'agente è un **intermediario con tre ruoli**: riceve il lavoro (ACP), lo fa ra
 
 > **Precisazione terminologica.** La specifica ACP non usa la parola "server": le due parti si chiamano **client** e **agent** [3]. Il motivo è che in ACP le richieste JSON-RPC viaggiano **in entrambe le direzioni**: la chat invia `session/prompt` all'agente, ma anche l'agente può fare richieste alla chat, per esempio `session/request_permission` o la lettura di un file tramite l'editor. "Server ACP" va bene come intuizione, "lato agent" è il termine corretto.
 
-Nel caso di Antigravity: `agy_acp_server.exe` è il lato agent per SolidCraft, è client MCP verso `solidcraft-cli mcp --connect` ed è client dell'API Gemini.
+Nel caso di Antigravity il lato agent è la CLI avviata in modalità ACP, `agy acp`: per SolidCraft è l'agente, verso `solidcraft-cli mcp --connect` è client MCP, e verso i server di Google è client dell'API Gemini.
+
+> **Prova sul campo (dicembre 2026).** Il registro ACP distribuisce anche un server separato, `agy_acp_server.exe`. Nella prova su Windows quel server restava su "accesso non effettuato" anche dopo il login, mentre la CLI avviata con `agy.exe acp` ha usato subito le credenziali salvate e ha funzionato. È un esempio concreto di quanto detto sul contesto e sulle credenziali: **conta quale programma fa da agente**, perché è lui che tiene la sessione e parla con il modello. La procedura completa è nella [dispensa del contenitore LoRaWAN, sezione 9](dispensa-contenitore-lorawan.md#usare-google-antigravity-come-agente) [33][34].
 
 **Un turno di conversazione nel tempo**
 
@@ -557,7 +559,7 @@ Gli strumenti si distinguono per **dove gira l'agente** e **come si interagisce 
 | **Cursor** | IDE grafico (+ CLI `agent`) | Locale / cloud | Proprietaria | ✓ | ✓ la CLI come agente (`agent acp`) [24] | Chi vuole un VS Code con un agente integrato |
 | **Devin Desktop** (ex Windsurf) | IDE grafico | Locale / cloud | Proprietaria | ✓ | ✓ come **client**: ospita Codex, Claude, OpenCode… [23] | Gestire più agenti dallo stesso editor |
 | **Claude Code** | Terminale (CLI) | Locale | Proprietaria | ✓ | ✓ tramite adattatore (`claude-agent-acp`) | Ragionamento multi-file su progetti complessi |
-| **Antigravity CLI** (`agy`) | Terminale (CLI) | Locale | Proprietaria | ✓ [22] | ✓ (`agy_acp_server`) | Ecosistema Google; ha sostituito Gemini CLI [22] |
+| **Antigravity CLI** (`agy`) | Terminale (CLI) | Locale | Proprietaria | ✓ [22] | ✓ (`agy acp`) [33] | Ecosistema Google; ha sostituito Gemini CLI [22] |
 | **Replit Agent** | Browser | Sandbox cloud | Proprietaria | — | — | Prototipi rapidi senza configurare nulla |
 | **Devin** | Dashboard web | Sandbox cloud | Proprietaria | ✓ | — | Compiti lunghi in background |
 | **Aider** | Terminale (CLI) | Locale | **Libera** | ✗ non nativo [21] | — | Pair programming da terminale integrato con Git |
@@ -788,5 +790,7 @@ I numeri tra parentesi quadre nel testo rimandano a questo elenco.
 | [30] | S. Willison — [sintesi del post di antirez](https://simonwillison.net/2025/Jul/21/coding-with-llms/) (21 lug 2025) | Blog |
 | [31] | Automate Pro — *La tua AI aziendale in 8 strati* (guida PDF, 2026), da cui è tratta l'idea della struttura a strati; la mappa è una rielaborazione | Guida |
 | [32] | OWASP — [*LLM01: Prompt Injection*](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | Standard di settore |
+| [33] | Google — [*Antigravity CLI: Agent Client Protocol*](https://antigravity.google/docs/cli/acp/) | Documentazione |
+| [34] | Google — [*Antigravity per account Google Workspace*](https://antigravity.google/docs/workspace/) | Documentazione |
 
 *Ultima consultazione delle fonti: 7 novembre 2026.*
