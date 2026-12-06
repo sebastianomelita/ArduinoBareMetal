@@ -20,6 +20,7 @@ Oggi l'AI non serve più solo a rispondere a domande: un **agente** può lavorar
 | 3 | [Lessico tecnico per contenitori elettronici](lessico-tecnico-contenitori.md) | Comandi CAD, nomi delle parti, quote e modo di formulare un'istruzione tecnica: serve anche per scrivere richieste precise all'agente |
 | 4 | [Contenitore per nodo LoRaWAN – foglio di lavorazione](dispensa-contenitore-lorawan.md) | Progetto passo per passo del contenitore (varianti a muro e su palo), verifiche e stampa 3D, configurazione dell'assistente di SolidCraft via ACP (Claude Code, Gemini, Antigravity) e prompt di esempio |
 | 5 | [Esercitazioni – Comporre un foglio di lavorazione per scatole](esercitazioni-fogli-di-lavorazione.md) | Il metodo in sette passi e sei esercizi risolti di difficoltà crescente, fino alla revisione critica di un foglio scritto male |
+| 6 | [Fogli di lavoro per l'agente di SolidCraft](foglio-lavoro-agente-solidcraft.md) | Come scrivere in pochi minuti un foglio che l'agente esegue al primo colpo: intestazione fissa, parametri, blocchi, valori attesi; tre esempi (piastra, flangia, scatola) ed esercizi |
 
 ---
 
@@ -42,6 +43,7 @@ Oggi l'AI non serve più solo a rispondere a domande: un **agente** può lavorar
 | **Capire come funziona un agente** prima di usarlo | 1 | 4, 5 |
 | **Progettare subito il contenitore** con l'assistente di SolidCraft | 3, 4 | 1 (sezioni sul contesto e sul caso SolidCraft) |
 | **Esercitarti** | 3 | 5, con 4 come riferimento |
+| **Far costruire un pezzo all'agente**, in fretta e senza errori | 6 | 3, poi 4 (appendice) |
 | Capire come si costruisce un **assistente AI per un'azienda** | 1 | 2 |
 
 > **Il filo conduttore.** Le dispense 1 e 4 si parlano: la 4 usa SolidCraft con un agente collegato via ACP, la 1 spiega cosa succede "dietro le quinte" (chi è client, chi è server, dove vive il contesto, perché servono le skill). Le dispense 1 e 2 condividono la stessa **mappa a strati** dei sistemi agentici.

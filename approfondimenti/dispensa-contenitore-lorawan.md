@@ -346,7 +346,7 @@ Scegliere **Google OAuth** e accedere nel browser. Se il browser non si apre, `a
 
 SolidCraft divide il comando sugli spazi, quindi l'argomento `acp` va nello **stesso campo**, dopo il percorso (che per lo stesso motivo non deve contenere spazi). Dopo il salvataggio, nell'elenco degli agenti compare **accesso effettuato**. Premere **Usa come predefinito** e poi **Prova**.
 
-**4. Usare la chat.** Aprire il pannello Assistente (secondo la guida di Flavio Copes la scorciatoia è `Ctrl+Shift+A`), scegliere l'agente e premere **Connetti**. Per le prime prove conviene impostare le autorizzazioni su **Ask**, così ogni operazione chiede conferma.
+**4. Usare la chat.** Aprire il pannello Assistente con `Ctrl+Shift+A`, con l'icona **Assistente** nella barra dell'applicazione oppure da **Impostazioni vista ▸ Agent chat**; scegliere l'agente e premere **Connetti**. Per scrivere richieste che l'agente esegue bene, vedi i [Fogli di lavoro per l'agente di SolidCraft](foglio-lavoro-agente-solidcraft.md). Per le prime prove conviene impostare le autorizzazioni su **Ask**, così ogni operazione chiede conferma.
 
 **Problemi incontrati e soluzioni**
 
@@ -355,14 +355,14 @@ SolidCraft divide il comando sugli spazi, quindi l'argomento `acp` va nello **st
 | `agy` non riconosciuto | CLI non installata, o cartella non nel PATH | Punto 1 |
 | L'installer sembra fermo | Barra di avanzamento di PowerShell 5.1, oppure rete che blocca il download | `$ProgressPreference = 'SilentlyContinue'`; in alternativa, dal Prompt dei comandi: `curl -fsSL https://antigravity.google/cli/install.cmd -o install.cmd && install.cmd && del install.cmd`; se non basta, installare da un'altra rete |
 | Domanda "trust folder" su `system32` | `agy` avviato da una PowerShell da amministratore | Rispondere **no** e spostarsi in una cartella di lavoro (punto 2) |
-| L'agente del registro ACP (`agy_acp_server.exe`) resta su "accesso non effettuato" / "Accesso richiesto", e **Prova** non apre il browser | In questa prova il server del registro non ha usato le credenziali salvate dalla CLI | Usare la CLI come agente: `agy.exe acp` (punto 3) |
+| L'agente del registro ACP (`agy_acp_server.exe`) resta su "accesso non effettuato" / "Accesso richiesto", e **Prova** non apre il browser | In questa prova il server del registro non ha usato le credenziali salvate dalla CLI. La documentazione di SolidCraft precisa che lo zip contiene anche `localharness_external`, da tenere nella stessa cartella del server | Usare la CLI come agente: `agy.exe acp` (punto 3) |
 | "Account non idoneo" | Account della scuola non abilitato dall'amministratore | Chiedere l'abilitazione all'amministratore della console Google, oppure usare un Gmail personale (`/logout` dentro `agy`, poi di nuovo `agy`) |
 
 **Account della scuola.** Gli account Google Workspace, compresi quelli Education, ricevono per impostazione predefinita una quota iniziale limitata (*Antigravity Starter Quota*), che non si può aumentare con l'abbonamento Workspace. Se l'amministratore ha disattivato l'accesso dei singoli utenti, Antigravity dice che l'account non è idoneo. Antigravity è riservato a chi ha **almeno 18 anni**: gli account degli studenti minorenni non possono accedere.
 
 **In alternativa, dentro Ubuntu (WSL)** (non provata): installare la CLI con `curl -fsSL https://antigravity.google/cli/install.sh | bash`, fare l'accesso con `agy` e usare in SolidCraft il comando `wsl.exe /home/seb/.local/bin/agy acp`. Da WSL il browser potrebbe non aprirsi da solo: in quel caso si usa l'indirizzo stampato nel terminale.
 
-Fonti: [Antigravity CLI – installazione e accesso](https://antigravity.google/docs/cli/install) · [Antigravity CLI – Agent Client Protocol](https://antigravity.google/docs/cli/acp/) · [Antigravity per account Google Workspace](https://antigravity.google/docs/workspace/) · [Antigravity – FAQ](https://antigravity.google/docs/faq) · [Using SolidCraft with AI (Flavio Copes)](https://flaviocopes.com/solidcraft/)
+Fonti: [Antigravity CLI – installazione e accesso](https://antigravity.google/docs/cli/install) · [Antigravity CLI – Agent Client Protocol](https://antigravity.google/docs/cli/acp/) · [Antigravity per account Google Workspace](https://antigravity.google/docs/workspace/) · [Antigravity – FAQ](https://antigravity.google/docs/faq) · [SolidCraft – Agent chat](https://github.com/tangency-labs/solidcraft/blob/main/docs/agent-chat.md)
 
 ---
 
