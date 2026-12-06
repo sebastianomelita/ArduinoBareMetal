@@ -1,6 +1,6 @@
 # Contenitore per nodo LoRaWAN – foglio di lavorazione
 
-*Dispensa didattica · versione del 6 novembre 2026*
+*Dispensa didattica · versione del 6 dicembre 2026*
 
 ## Indice
 
@@ -306,43 +306,63 @@ Note:
 - Con Node installato nel sistema, come in questa configurazione, `gemini` finisce in `/usr/local/bin` e `wsl.exe` lo trova senza altri accorgimenti, come succede per Claude.
 - In SolidCraft si possono configurare più agenti (per esempio `Claude_acp` e `Gemini_acp`) e scegliere quello da usare dal menu a tendina del pannello Assistente.
 
-**Attenzione all'account.** Dal 18 giugno 2026 Google ha sostituito Gemini CLI con **Antigravity CLI** per gli utenti gratuiti e per gli abbonati Google AI Pro e Ultra. Gemini CLI continua a funzionare con una chiave API a pagamento o con le licenze Gemini Code Assist Standard ed Enterprise. In tutti gli altri casi l'opzione di Google è **Google Antigravity**: vedi il paragrafo seguente.
+**Attenzione all'account.** Dal 18 giugno 2026 Google ha sostituito Gemini CLI con **Antigravity CLI** per gli utenti gratuiti e per gli abbonati Google AI Pro e Ultra. Gemini CLI continua a funzionare con una chiave API a pagamento o con le licenze Gemini Code Assist Standard ed Enterprise. In tutti gli altri casi l'opzione di Google è **Google Antigravity**: vedi il paragrafo seguente, con la procedura provata su Windows.
 
 Fonti: [Gemini CLI in modalità ACP (DEV Community)](https://dev.to/gabrielanhaia/agent-client-protocol-by-hand-drive-gemini-acp-over-json-rpc-on-stdio-1jdj) · [Gemini CLI, opzioni da riga di comando](https://www.developersdigest.tech/reference/gemini-cli/cli-flags) · [Gemini CLI dismesso, passaggio ad Antigravity CLI](https://inventivehq.com/blog/gemini-cli-deprecated-antigravity-cli-migration)
 
 ### Usare Google Antigravity come agente
 
-Per SolidCraft serve il **server ACP di Antigravity**, un piccolo programma pubblicato da Google nel registro ufficiale ACP (versione 1.4.5 a novembre 2026). Esiste per Windows e per Linux. A differenza di Claude **non serve WSL**: c'è un `.exe` nativo per Windows, ed è la strada consigliata, perché il login con l'account Google apre direttamente il browser.
+Per Antigravity **non serve WSL**: Antigravity CLI (`agy`) esiste per Windows e contiene già il server ACP, che si avvia con `agy acp`. La procedura qui sotto è stata **provata il 6 dicembre 2026** su Windows, con Antigravity CLI 1.5.25 e un account Google Workspace della scuola.
 
-**Su Windows (consigliato)**
+**1. Installare Antigravity CLI.** In una PowerShell **normale** (non da amministratore):
 
-1. Scaricare lo zip per Windows: `https://dl.google.com/agy-extensions/releases/windows/agy-acp-server-1.4.5-windows-x86_64.zip`
-2. Estrarlo in una cartella **senza spazi nel percorso**, per esempio `C:\Users\sebas\agy-acp\`. SolidCraft divide il comando sugli spazi, quindi un percorso come `C:\Program Files\...` non funzionerebbe.
-3. In SolidCraft, Assistente ▸ Modifica agente, creare un nuovo agente:
-    - **Nome:** `Antigravity`
-    - **Comando dell'agente:** `C:\Users\sebas\agy-acp\agy_acp_server.exe`
-4. Salvare, premere **Connetti** e, quando richiesto, accedere con l'account Google.
-
-**In alternativa, dentro Ubuntu (WSL)**
-
-```bash
-sudo apt install -y unzip
-mkdir -p ~/agy-acp && cd ~/agy-acp
-curl -LO https://dl.google.com/agy-extensions/releases/linux/agy-acp-server-1.4.5-linux-x86_64.zip
-unzip agy-acp-server-1.4.5-linux-x86_64.zip
-chmod +x agy_acp_server.par
+```powershell
+$ProgressPreference = 'SilentlyContinue'
+irm https://antigravity.google/cli/install.ps1 | iex
 ```
 
-In SolidCraft il comando diventa `wsl.exe /home/seb/agy-acp/agy_acp_server.par --uid=` (il registro indica `--uid=`, vuoto, come argomento per Linux). Da WSL il browser potrebbe non aprirsi da solo: in quel caso il programma stampa un indirizzo da aprire a mano.
+La prima riga serve a non far sembrare bloccato il download: in PowerShell 5.1 la barra di avanzamento lo rallenta moltissimo. Il programma viene copiato in `C:\Users\<utente>\AppData\Local\agy\bin\agy.exe`. Se l'installer avvisa che la cartella non è nel PATH, aggiungerla con:
 
-**Se il login non va a buon fine.** Dalla documentazione non risulta chiaro se il server ACP basti da solo o se serva anche **Antigravity CLI** (`agy`) installato e con il login già fatto. Se la connessione fallisce, installarla e lanciare `agy` una volta per accedere:
+```powershell
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";$env:LOCALAPPDATA\agy\bin", "User")
+```
 
-- su Windows, con l'installer per PowerShell indicato su antigravity.google;
-- su Ubuntu: `curl -fsSL https://antigravity.google/cli/install.sh | bash`, poi `agy --version` per verificare e `agy` per il login.
+Poi chiudere e riaprire PowerShell e verificare con `agy --version`.
 
-Quando esce una versione nuova, nei link cambia solo il numero. Gli indirizzi vengono dal registro ACP, ma questa installazione non è stata ancora provata su questa configurazione.
+**2. Fare l'accesso una volta.** Avviare `agy` da una cartella di lavoro, **mai da `C:\Windows\system32`** (la cartella in cui si apre una PowerShell da amministratore). All'avvio Antigravity chiede se fidarsi della cartella, e fidarsi vuol dire permettere all'agente di leggerne e modificarne i file.
 
-Fonti: [Registro ACP – dati di Google Antigravity (JSON)](https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json) · [Google Antigravity tra gli agenti ACP (Zed)](https://zed.dev/acp/agent/antigravity-acp) · [Installare Antigravity CLI (Arm Learning Paths)](https://learn.arm.com/install-guides/antigravity/) · [Antigravity CLI cheat sheet](https://computingforgeeks.com/antigravity-cli-cheat-sheet/)
+```powershell
+mkdir $HOME\progetti-ai
+cd $HOME\progetti-ai
+agy
+```
+
+Scegliere **Google OAuth** e accedere nel browser. Se il browser non si apre, `agy` stampa un indirizzo da aprire a mano e poi chiede di incollare il codice mostrato dal browser. A login riuscito la schermata iniziale mostra l'account e la quota, per esempio `nome@scuola.it (Antigravity Starter Quota)`. Si esce con `/quit`. Le credenziali restano salvate in Gestione credenziali di Windows.
+
+**3. Creare l'agente in SolidCraft.** Assistente ▸ Modifica agente, nuovo agente:
+
+- **Nome:** `Antigravity`
+- **Comando dell'agente:** `C:\Users\sebas\AppData\Local\agy\bin\agy.exe acp`
+
+SolidCraft divide il comando sugli spazi, quindi l'argomento `acp` va nello **stesso campo**, dopo il percorso (che per lo stesso motivo non deve contenere spazi). Dopo il salvataggio, nell'elenco degli agenti compare **accesso effettuato**. Premere **Usa come predefinito** e poi **Prova**.
+
+**4. Usare la chat.** Aprire il pannello Assistente (secondo la guida di Flavio Copes la scorciatoia è `Ctrl+Shift+A`), scegliere l'agente e premere **Connetti**. Per le prime prove conviene impostare le autorizzazioni su **Ask**, così ogni operazione chiede conferma.
+
+**Problemi incontrati e soluzioni**
+
+| Sintomo | Causa | Soluzione |
+| --- | --- | --- |
+| `agy` non riconosciuto | CLI non installata, o cartella non nel PATH | Punto 1 |
+| L'installer sembra fermo | Barra di avanzamento di PowerShell 5.1, oppure rete che blocca il download | `$ProgressPreference = 'SilentlyContinue'`; in alternativa, dal Prompt dei comandi: `curl -fsSL https://antigravity.google/cli/install.cmd -o install.cmd && install.cmd && del install.cmd`; se non basta, installare da un'altra rete |
+| Domanda "trust folder" su `system32` | `agy` avviato da una PowerShell da amministratore | Rispondere **no** e spostarsi in una cartella di lavoro (punto 2) |
+| L'agente del registro ACP (`agy_acp_server.exe`) resta su "accesso non effettuato" / "Accesso richiesto", e **Prova** non apre il browser | In questa prova il server del registro non ha usato le credenziali salvate dalla CLI | Usare la CLI come agente: `agy.exe acp` (punto 3) |
+| "Account non idoneo" | Account della scuola non abilitato dall'amministratore | Chiedere l'abilitazione all'amministratore della console Google, oppure usare un Gmail personale (`/logout` dentro `agy`, poi di nuovo `agy`) |
+
+**Account della scuola.** Gli account Google Workspace, compresi quelli Education, ricevono per impostazione predefinita una quota iniziale limitata (*Antigravity Starter Quota*), che non si può aumentare con l'abbonamento Workspace. Se l'amministratore ha disattivato l'accesso dei singoli utenti, Antigravity dice che l'account non è idoneo. Antigravity è riservato a chi ha **almeno 18 anni**: gli account degli studenti minorenni non possono accedere.
+
+**In alternativa, dentro Ubuntu (WSL)** (non provata): installare la CLI con `curl -fsSL https://antigravity.google/cli/install.sh | bash`, fare l'accesso con `agy` e usare in SolidCraft il comando `wsl.exe /home/seb/.local/bin/agy acp`. Da WSL il browser potrebbe non aprirsi da solo: in quel caso si usa l'indirizzo stampato nel terminale.
+
+Fonti: [Antigravity CLI – installazione e accesso](https://antigravity.google/docs/cli/install) · [Antigravity CLI – Agent Client Protocol](https://antigravity.google/docs/cli/acp/) · [Antigravity per account Google Workspace](https://antigravity.google/docs/workspace/) · [Antigravity – FAQ](https://antigravity.google/docs/faq) · [Using SolidCraft with AI (Flavio Copes)](https://flaviocopes.com/solidcraft/)
 
 ---
 
