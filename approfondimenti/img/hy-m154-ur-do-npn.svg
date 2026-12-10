@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="322" viewBox="0 0 900 322">
+<rect width="900" height="322" fill="#FFFFFF"/>
+<text x="30" y="28" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">Robot → Arduino, uscita NPN: pin BASSO quando DO0 è attiva</text>
+<rect x="30" y="60" width="200" height="160" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.2"/>
+<text x="45" y="145" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#633806" dominant-baseline="central">Robot UR</text>
+<text x="218" y="105" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="normal" fill="#633806" dominant-baseline="central">DO0</text>
+<text x="218" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="normal" fill="#633806" dominant-baseline="central">0V (GND)</text>
+<rect x="330" y="60" width="240" height="160" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.2"/>
+<text x="450" y="78" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">HY-M154 · canale 1</text>
+<text x="342" y="105" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#2C2C2A" dominant-baseline="central">IN1</text>
+<text x="342" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#2C2C2A" dominant-baseline="central">G</text>
+<text x="558" y="105" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="normal" fill="#2C2C2A" dominant-baseline="central">V1</text>
+<text x="558" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="normal" fill="#2C2C2A" dominant-baseline="central">G</text>
+<line x1="450" y1="92" x2="450" y2="190" stroke="#888780" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text x="450" y="207" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#5F5E5A" dominant-baseline="central">ponticello tolto</text>
+<rect x="670" y="60" width="200" height="160" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="855" y="145" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="end" font-weight="bold" fill="#085041" dominant-baseline="central">Arduino</text>
+<text x="682" y="105" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#085041" dominant-baseline="central">D4 (INPUT_PULLUP)</text>
+<text x="682" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#085041" dominant-baseline="central">GND</text>
+<line x1="230" y1="105" x2="256.0" y2="105" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<polyline points="256.0,105.0 260.0,97.0 268.0,113.0 276.0,97.0 284.0,113.0 292.0,97.0 300.0,113.0 304.0,105.0" fill="none" stroke="#BA7517" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="304.0" y1="105" x2="330" y2="105" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<text x="280.0" y="83" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#444441" dominant-baseline="central">1 kΩ (opz.)</text>
+<line x1="230" y1="185" x2="330" y2="185" stroke="#888780" stroke-width="3" stroke-linecap="round"/>
+<line x1="570" y1="105" x2="670" y2="105" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+<line x1="570" y1="185" x2="670" y2="185" stroke="#888780" stroke-width="3" stroke-linecap="round"/>
+<text x="30" y="250" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#444441" dominant-baseline="central">Ambra = lato 24 V del robot · verde = lato 5 V · grigio = masse. Le due masse restano separate.</text>
+<text x="30" y="272" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#444441" dominant-baseline="central">Nel programma: togliere il commento a #define INGRESSI_ATTIVI_BASSI.</text>
+</svg>

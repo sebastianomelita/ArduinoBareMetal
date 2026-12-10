@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380">
+<rect width="900" height="380" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#BA7517"/></marker></defs>
+<text x="30" y="28" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">Un canale del modulo HY-M154 visto dall'interno</text>
+<rect x="120" y="55" width="660" height="255" rx="10" fill="none" stroke="#5F5E5A" stroke-width="1.2"/>
+<circle cx="120" cy="110" r="7" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/><text x="104" y="110" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="end" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">IN1</text>
+<circle cx="120" cy="250" r="7" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/><text x="104" y="250" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="end" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">G</text>
+<circle cx="780" cy="110" r="7" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/><text x="796" y="110" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">V1</text>
+<circle cx="780" cy="250" r="7" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="2"/><text x="796" y="250" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">G</text>
+<line x1="127" y1="110" x2="189.5" y2="110" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<polyline points="189.5,110.0 193.5,102.0 201.5,118.0 209.5,102.0 217.5,118.0 225.5,102.0 233.5,118.0 237.5,110.0" fill="none" stroke="#BA7517" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="237.5" y1="110" x2="300" y2="110" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<text x="213.5" y="88" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#444441" dominant-baseline="central">R ingresso (qualche kΩ)</text>
+<line x1="300" y1="110" x2="360" y2="110" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<line x1="360" y1="110" x2="360" y2="160" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<polygon points="345,160 375,160 360,186" fill="#FAEEDA" stroke="#854F0B" stroke-width="2"/>
+<line x1="343" y1="188" x2="377" y2="188" stroke="#854F0B" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="360" y1="188" x2="360" y2="250" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<line x1="127" y1="250" x2="360" y2="250" stroke="#888780" stroke-width="3" stroke-linecap="round"/>
+<line x1="385" y1="165" x2="415" y2="165" stroke="#BA7517" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="385" y1="179" x2="415" y2="179" stroke="#BA7517" stroke-width="1.5" marker-end="url(#ar)"/>
+<circle cx="475" cy="175" r="32" fill="#E1F5EE" stroke="#0F6E56" stroke-width="2"/>
+<line x1="462" y1="155" x2="462" y2="195" stroke="#0F6E56" stroke-width="3" stroke-linecap="round"/>
+<line x1="462" y1="165" x2="492" y2="145" stroke="#0F6E56" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="462" y1="185" x2="492" y2="205" stroke="#0F6E56" stroke-width="2.5" stroke-linecap="round"/>
+<polygon points="492,205 480,204 487,195" fill="#0F6E56"/>
+<text x="500" y="140" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#085041" dominant-baseline="central">C</text>
+<text x="500" y="212" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#085041" dominant-baseline="central">E</text>
+<rect x="325" y="135" width="200" height="85" rx="6" fill="none" stroke="#5F5E5A" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="425" y="232" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#5F5E5A" dominant-baseline="central">PC817</text>
+<line x1="492" y1="145" x2="492" y2="110" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+<line x1="492" y1="110" x2="600" y2="110" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+<line x1="600" y1="110" x2="662.5" y2="110" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+<polyline points="662.5,110.0 666.5,102.0 674.5,118.0 682.5,102.0 690.5,118.0 698.5,102.0 706.5,118.0 710.5,110.0" fill="none" stroke="#1D9E75" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="710.5" y1="110" x2="773" y2="110" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+<text x="686.5" y="88" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#444441" dominant-baseline="central">R uscita (su molti esemplari)</text>
+<line x1="492" y1="205" x2="492" y2="250" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+<line x1="492" y1="250" x2="773" y2="250" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+<line x1="200" y1="250" x2="200" y2="290" stroke="#A32D2D" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<line x1="200" y1="290" x2="700" y2="290" stroke="#A32D2D" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<line x1="700" y1="290" x2="700" y2="250" stroke="#A32D2D" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text x="450" y="278" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#791F1F" dominant-baseline="central">ponticello: se inserito unisce le due G</text>
+<text x="30" y="335" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#444441" dominant-baseline="central">Lato ingresso (sinistra): IN1 e G accendono il LED interno. Lato uscita (destra): V1 = collettore, G = emettitore.</text>
+<text x="30" y="357" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#444441" dominant-baseline="central">Il LED spia sulla scheda e il valore esatto delle resistenze cambiano da un produttore all'altro.</text>
+</svg>

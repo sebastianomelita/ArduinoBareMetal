@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="322" viewBox="0 0 900 322">
+<rect width="900" height="322" fill="#FFFFFF"/>
+<text x="30" y="28" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">Arduino (o sensore con uscita push-pull) → ingresso DI0 del robot</text>
+<rect x="30" y="60" width="200" height="160" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="45" y="145" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#085041" dominant-baseline="central">Arduino</text>
+<text x="218" y="105" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="normal" fill="#085041" dominant-baseline="central">D7</text>
+<text x="218" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="normal" fill="#085041" dominant-baseline="central">GND</text>
+<rect x="330" y="60" width="240" height="160" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.2"/>
+<text x="450" y="78" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#2C2C2A" dominant-baseline="central">HY-M154 · canale 1</text>
+<text x="342" y="105" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#2C2C2A" dominant-baseline="central">IN1</text>
+<text x="342" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#2C2C2A" dominant-baseline="central">G</text>
+<text x="558" y="105" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="normal" fill="#2C2C2A" dominant-baseline="central">V1</text>
+<text x="558" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="normal" fill="#2C2C2A" dominant-baseline="central">G</text>
+<line x1="450" y1="92" x2="450" y2="190" stroke="#888780" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text x="450" y="207" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#5F5E5A" dominant-baseline="central">ponticello tolto</text>
+<rect x="670" y="60" width="200" height="160" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.2"/>
+<text x="855" y="145" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="end" font-weight="bold" fill="#633806" dominant-baseline="central">Robot UR</text>
+<text x="682" y="105" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#633806" dominant-baseline="central">24V (PWR)</text>
+<text x="682" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#633806" dominant-baseline="central">DI0</text>
+<line x1="230" y1="105" x2="330" y2="105" stroke="#1D9E75" stroke-width="3" stroke-linecap="round"/>
+<line x1="230" y1="185" x2="330" y2="185" stroke="#888780" stroke-width="3" stroke-linecap="round"/>
+<line x1="570" y1="105" x2="670" y2="105" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<line x1="570" y1="185" x2="670" y2="185" stroke="#BA7517" stroke-width="3" stroke-linecap="round"/>
+<text x="30" y="250" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#444441" dominant-baseline="central">Pin alto → LED acceso → DI0 a 24 V.</text>
+<text x="30" y="272" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#444441" dominant-baseline="central">Ambra = lato 24 V del robot · verde = lato 5 V · grigio = masse. Le due masse restano separate.</text>
+</svg>
