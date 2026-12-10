@@ -624,6 +624,7 @@ void loop() {
 
 ## Riferimenti
 
+- [Modulo HY-M154](approfondimenti/hy-m154.md)
 - [debounce-fenomeni.md](debounce-fenomeni.md): le quattro situazioni critiche e la scelta del debounce
 - [debouncerFSM.md](debouncerFSM.md): il debounce a livello stabile come macchina a stati
 - [interfacce-digitali.md](interfacce-digitali.md): collegare le uscite a 24 V del robot UR ad Arduino
