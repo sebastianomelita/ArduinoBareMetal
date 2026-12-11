@@ -4,7 +4,7 @@
 
 Un **automa** a stati finiti (o macchina a stati finiti) è un modello astratto utile per rappresentare il comportamento di un sistema. 
 
-Si basa sull’assunto che un sistema sia modellabile con un insieme finito di stati interni e che esso passi da uno all’altro, a seguito di uno stimolo in ingresso. In letteratura si distinguono due tipi principali di automi, l’**automa di Mealy** e quallo di **Moore**. 
+Si basa sull’assunto che un sistema sia modellabile con un insieme finito di stati interni e che esso passi da uno all’altro, a seguito di uno stimolo in ingresso. In letteratura si distinguono due tipi principali di automi, l’**automa di Mealy** e quello di **Moore**. 
 
 La differenza tra i due sta nella particolare maniera con cui si genera l’**uscita**: nel caso di **Moore** essa è dipendente **solo dallo stato** e da null’altro, nel caso di **Mealy** l’uscita, oltre che con lo stato, varia anche in base all’**ingresso** applicato.
 
