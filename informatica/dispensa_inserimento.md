@@ -343,13 +343,12 @@ Ogni scambio, poi, costa tre assegnamenti, mentre uno shift ne costa uno solo. I
 
 ### Un esempio completo: inserire in coda e riordinare
 
-Il programma seguente fa lo stesso lavoro dell'esempio della sezione 3, ma senza cercare il posto: ogni valore viene messo in coda e poi l'elenco viene riordinato. Il bubble sort con la bandierina è scritto in una **funzione** `ordina`, come `stampa`: riceve l'array e il numero di elementi, ordina i primi `n` e restituisce il numero di passate fatte. A ogni giro del `do-while`:
+Il programma seguente fa lo stesso lavoro dell'esempio della sezione 3, ma senza cercare il posto: ogni valore viene messo in coda e poi l'elenco viene riordinato. Il bubble sort con la bandierina è scritto in una **funzione** `ordina`, come `stampa`: riceve l'array e il numero di elementi, ordina i primi `n` e restituisce il numero di passate fatte. Il programma stampa l'elenco iniziale una volta sola, prima del ciclo. Poi, a ogni giro del `do-while`:
 
-1. stampa i valori presenti;
-2. legge da tastiera il valore `x` da inserire;
-3. mette `x` **in coda**, in `v[n]`, e aumenta `n`: non serve nessuna ricerca, perché il posto è sempre `n`;
-4. stampa l'elenco, che ora è ordinato tranne l'ultimo elemento;
-5. chiama `ordina(v, n)` per riordinare l'elenco e stampa quante passate sono servite.
+1. legge da tastiera il valore `x` da inserire;
+2. mette `x` **in coda**, in `v[n]`, e aumenta `n`: non serve nessuna ricerca, perché il posto è sempre `n`;
+3. chiama `ordina(v, n)` per riordinare l'elenco e stampa quante passate sono servite;
+4. stampa l'**elenco ordinato**, che è anche l'elenco di partenza del giro successivo.
 
 ```cpp
 #include <iostream>
@@ -386,25 +385,25 @@ int main() {
     int n = 5;                                // elementi presenti
     int x;
 
+    cout << "elenco: ";
+    stampa(v, n);
+
     do {
-        cout << "elenco: ";
-        stampa(v, n);
         cout << "valore da inserire: ";
         cin >> x;
 
         // 1) inserimento in coda: nessuna ricerca, il posto è sempre n
         v[n] = x;
         n++;                                  // 2) un elemento in più, PRIMA di ordinare
-        cout << "in coda:  ";
-        stampa(v, n);
 
         // 3) riordino: la funzione modifica direttamente v
         int passate = ordina(v, n);
-        cout << "riordinato, passate: " << passate << endl;
+        cout << "passate: " << passate << endl;
+        cout << "elenco ordinato: ";
+        stampa(v, n);                         // 4) stampa l'elenco già ordinato
     } while (n < N);                          // finché c'è spazio
 
-    cout << "elenco pieno: ";
-    stampa(v, n);
+    cout << "elenco pieno" << endl;
     return 0;
 }
 ```
@@ -414,17 +413,15 @@ Un esempio di esecuzione, con gli stessi valori dell'esempio della sezione 3 (in
 ```text
 elenco: 1 3 5 6 8
 valore da inserire: 4
-in coda:  1 3 5 6 8 4
-riordinato, passate: 4
-elenco: 1 3 4 5 6 8
+passate: 4
+elenco ordinato: 1 3 4 5 6 8
 valore da inserire: 0
-in coda:  1 3 4 5 6 8 0
-riordinato, passate: 6
-elenco: 0 1 3 4 5 6 8
+passate: 6
+elenco ordinato: 0 1 3 4 5 6 8
 valore da inserire: 9
-in coda:  0 1 3 4 5 6 8 9
-riordinato, passate: 1
-elenco pieno: 0 1 3 4 5 6 8 9
+passate: 1
+elenco ordinato: 0 1 3 4 5 6 8 9
+elenco pieno
 ```
 
 L'elenco finale è identico a quello dell'esempio della sezione 3. Rispetto a quel programma cambiano tre cose:
