@@ -222,6 +222,113 @@ Due cautele:
 - `INT_MAX` non deve poter essere un valore vero dell'elenco: altrimenti, dopo il sort, non si distinguerebbe da un elemento da tenere;
 - funziona così solo su un elenco **ordinato**. Su un elenco non ordinato il sort riordinerebbe anche tutti gli altri valori: il risultato conterrebbe gli elementi giusti, ma non più nell'ordine di partenza.
 
+### Un esempio completo: cancellare con `INT_MAX` e riordinare
+
+Il programma seguente cancella i valori uno alla volta da un elenco ordinato che parte con 5 elementi, finché non è vuoto. È il gemello dell'esempio "inserire in coda e riordinare" della dispensa sull'inserimento: usa le stesse funzioni `stampa` e `ordina` (il bubble sort con la bandierina, che restituisce il numero di passate). Il programma stampa l'elenco iniziale una volta sola, prima del ciclo. Poi, a ogni giro del `do-while`:
+
+1. legge da tastiera il valore `x` da cancellare;
+2. cerca `x` con la ricerca sequenziale; se non c'è, lo dice e l'elenco non cambia;
+3. se lo trova in `v[p]`, lo **marca** con `INT_MAX`, un valore più grande di tutti;
+4. chiama `ordina(v, n)` su **tutti** gli `n` elementi: `INT_MAX` sale in cima, in `v[n - 1]`;
+5. lo esclude con `n--` e stampa le passate e l'elenco.
+
+```cpp
+#include <iostream>
+#include <climits>                            // per INT_MAX
+using namespace std;
+
+void stampa(int v[], int n) {
+    for (int i = 0; i < n; i++)
+        cout << v[i] << " ";
+    cout << endl;
+}
+
+// bubble sort con la bandierina: ordina i primi n elementi di v
+// e restituisce il numero di passate fatte
+int ordina(int v[], int n) {
+    bool scambiato = true;
+    int passate = 0;
+    for (int i = 0; i < n - 1 && scambiato; i++) {
+        scambiato = false;                    // nessuno scambio, per ora
+        for (int j = 0; j < n - 1 - i; j++)
+            if (v[j] > v[j + 1]) {            // coppia fuori ordine
+                int t = v[j];                 // scambio v[j] e v[j + 1]
+                v[j] = v[j + 1];
+                v[j + 1] = t;
+                scambiato = true;
+            }
+        passate++;
+    }
+    return passate;
+}
+
+int main() {
+    const int N = 8;
+    int v[N] = {1, 3, 5, 6, 8};
+    int n = 5;                                // elementi presenti
+    int x;
+
+    cout << "elenco: ";
+    stampa(v, n);
+
+    do {
+        cout << "valore da cancellare: ";
+        cin >> x;
+
+        // 1) ricerca sequenziale di x su elenco ordinato
+        int p;
+        for (p = 0; p < n && v[p] < x; p++)
+            ;
+        if (p < n && v[p] == x) {             // trovato in v[p]
+            v[p] = INT_MAX;                   // 2) x diventa il valore massimo
+            int passate = ordina(v, n);       // 3) sort su TUTTI gli n: INT_MAX va in cima
+            n--;                              // 4) INT_MAX è in v[n - 1]: lo escludo
+            cout << "passate: " << passate << endl;
+            cout << "elenco: ";
+            stampa(v, n);
+        } else
+            cout << x << " non trovato" << endl;   // l'elenco non cambia
+    } while (n > 0);                          // finché c'è qualcosa da cancellare
+
+    cout << "elenco vuoto" << endl;
+    return 0;
+}
+```
+
+Un esempio di esecuzione, che passa per i casi tipici (in mezzo, in testa, valore assente, in coda):
+
+```text
+elenco: 1 3 5 6 8
+valore da cancellare: 5
+passate: 2
+elenco: 1 3 6 8
+valore da cancellare: 1
+passate: 2
+elenco: 3 6 8
+valore da cancellare: 4
+4 non trovato
+valore da cancellare: 8
+passate: 1
+elenco: 3 6
+valore da cancellare: 6
+passate: 1
+elenco: 3
+valore da cancellare: 3
+passate: 0
+elenco:
+elenco vuoto
+```
+
+Le passate sono quelle della tabella di questa sezione: 2 per il 5 e per l'1, una sola per l'8, che è già in cima. Con un solo elemento il sort non fa nessuna passata: `INT_MAX` è già in `v[0]`, che è anche `v[n - 1]`.
+
+Rispetto all'inserimento in coda con riordino cambiano tre cose:
+
+- qui la ricerca **serve**: bisogna sapere se `x` c'è e dove, mentre nell'inserimento il posto in coda è sempre `n`;
+- il valore non si aggiunge in fondo ma si **marca** dove si trova, e il sort lo porta in fondo;
+- l'ordine delle fasi è rovesciato: nell'inserimento `n++` va **prima** del sort, qui `n--` va **dopo**. In entrambi i casi il sort deve vedere anche l'elemento che sta entrando o uscendo (sezione 8).
+
+Il `do-while` va bene perché l'elenco parte con 5 elementi: se potesse partire vuoto, bisognerebbe usare un `while (n > 0)`. Valgono anche qui le due cautele: `INT_MAX` non deve poter essere un valore vero dell'elenco, e il metodo lascia l'ordine giusto solo perché l'elenco era già ordinato.
+
 <a id="s5"></a>
 
 ## 5. La modifica mediante shift
