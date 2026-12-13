@@ -343,13 +343,13 @@ Ogni scambio, poi, costa tre assegnamenti, mentre uno shift ne costa uno solo. I
 
 ### Un esempio completo: inserire in coda e riordinare
 
-Il programma seguente fa lo stesso lavoro dell'esempio della sezione 3, ma senza cercare il posto: ogni valore viene messo in coda e poi l'elenco viene riordinato. A ogni giro del `do-while`:
+Il programma seguente fa lo stesso lavoro dell'esempio della sezione 3, ma senza cercare il posto: ogni valore viene messo in coda e poi l'elenco viene riordinato. Il bubble sort con la bandierina è scritto in una **funzione** `ordina`, come `stampa`: riceve l'array e il numero di elementi, ordina i primi `n` e restituisce il numero di passate fatte. A ogni giro del `do-while`:
 
 1. stampa i valori presenti;
 2. legge da tastiera il valore `x` da inserire;
 3. mette `x` **in coda**, in `v[n]`, e aumenta `n`: non serve nessuna ricerca, perché il posto è sempre `n`;
 4. stampa l'elenco, che ora è ordinato tranne l'ultimo elemento;
-5. riordina con il **bubble sort con la bandierina** e stampa quante passate sono servite.
+5. chiama `ordina(v, n)` per riordinare l'elenco e stampa quante passate sono servite.
 
 ```cpp
 #include <iostream>
@@ -359,6 +359,25 @@ void stampa(int v[], int n) {
     for (int i = 0; i < n; i++)
         cout << v[i] << " ";
     cout << endl;
+}
+
+// bubble sort con la bandierina: ordina i primi n elementi di v
+// e restituisce il numero di passate fatte
+int ordina(int v[], int n) {
+    bool scambiato = true;
+    int passate = 0;
+    for (int i = 0; i < n - 1 && scambiato; i++) {
+        scambiato = false;                    // nessuno scambio, per ora
+        for (int j = 0; j < n - 1 - i; j++)
+            if (v[j] > v[j + 1]) {            // coppia fuori ordine
+                int t = v[j];                 // scambio v[j] e v[j + 1]
+                v[j] = v[j + 1];
+                v[j + 1] = t;
+                scambiato = true;
+            }
+        passate++;
+    }
+    return passate;
 }
 
 int main() {
@@ -375,24 +394,12 @@ int main() {
 
         // 1) inserimento in coda: nessuna ricerca, il posto è sempre n
         v[n] = x;
-        n++;                                  // 2) un elemento in più
+        n++;                                  // 2) un elemento in più, PRIMA di ordinare
         cout << "in coda:  ";
         stampa(v, n);
 
-        // 3) riordino con il bubble sort con la bandierina
-        bool scambiato = true;
-        int passate = 0;
-        for (int i = 0; i < n - 1 && scambiato; i++) {
-            scambiato = false;                // nessuno scambio, per ora
-            for (int j = 0; j < n - 1 - i; j++)
-                if (v[j] > v[j + 1]) {        // coppia fuori ordine
-                    int t = v[j];             // scambio v[j] e v[j + 1]
-                    v[j] = v[j + 1];
-                    v[j + 1] = t;
-                    scambiato = true;
-                }
-            passate++;
-        }
+        // 3) riordino: la funzione modifica direttamente v
+        int passate = ordina(v, n);
         cout << "riordinato, passate: " << passate << endl;
     } while (n < N);                          // finché c'è spazio
 
@@ -423,8 +430,13 @@ elenco pieno: 0 1 3 4 5 6 8 9
 L'elenco finale è identico a quello dell'esempio della sezione 3. Rispetto a quel programma cambiano tre cose:
 
 - non c'è la ricerca del posto: `x` va **sempre in `v[n]`**, come in un elenco non ordinato;
-- al posto dello shift a destra c'è un **ordinamento completo**, che sistema `x` con una serie di scambi;
+- al posto dello shift a destra c'è la chiamata a `ordina`, cioè un **ordinamento completo**, che sistema `x` con una serie di scambi;
 - il numero di passate dipende da quanto `x` deve scendere: con `x = 0`, che va in testa, ne servono 6 (ogni passata lo sposta di una sola posizione); con `x = 9`, già al posto giusto, ne basta una, quella senza scambi che ferma la bandierina.
+
+Due osservazioni sulla funzione `ordina`:
+
+- l'array viene **modificato direttamente**: in C++ un array passato a una funzione non viene copiato, la funzione lavora sulle stesse celle di `main`. Per questo `ordina` non deve restituire l'array ordinato, e il valore di ritorno resta libero per il numero di passate;
+- va chiamata con `n` **già aumentato**: con `ordina(v, n)` prima di `n++` il valore appena messo in coda resterebbe fuori dall'ordinamento (sezione 7).
 
 Anche qui il `do-while` va bene solo perché l'elenco parte con 5 elementi su 8: se potesse partire pieno, `v[n] = x` scriverebbe in `v[N]`, fuori dall'array (sezione 7).
 
