@@ -247,4 +247,4 @@ void loop() {
 | Spegnimento | pressione di 3,5 s in BOLLITURA | SPENTO, tutti i led spenti |
 | Spegnimento anticipato | pressione di 3,2 s in RISCALDAMENTO | SPENTO; una pressione breve riaccende e il riscaldamento riparte da 10 s |
 
->[Torna all'indice generale](indexstatifiniti.md)
+>[Torna all'indice generale](/indexstatifiniti.md)
