@@ -19,7 +19,7 @@
 14. [Pulsante luci](luci.md)
 15. [Pulsante luci seriale](luciseriale.md)
 16. [Palestra per cani](palestracani.md)
-17. [Palestra per cani con millis](/FSM/teieramillis.md)
+17. [Palestra per cani con millis](/FSM/palestracanimillis.md)
 18. [Lettiera autopulente](lettiera.md)
 19. [Nastro trasportatore](nastro.md)
 20. [Nastro trasportatore con contapezzi](nastrocont.md)
