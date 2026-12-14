@@ -392,4 +392,4 @@ Il circuito per la simulazione su Wokwi è nel file `diagram.json` (Arduino Uno,
 - `inizioStato` non aggiornato a una transizione: il nuovo stato eredita il tempo del precedente e scade subito.
 - `if` in cascata invece di `else if`: nello stesso giro di `loop()` possono scattare due transizioni.
 
->[Torna all'indice generale](indexstatifiniti.md)
+>[Torna all'indice generale](/indexstatifiniti.md)
