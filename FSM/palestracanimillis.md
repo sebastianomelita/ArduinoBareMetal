@@ -12,8 +12,8 @@
 - se entro dieci secondi il cane non  effettua un tentativo, si da per scontato che rinuncia e si riparte, 
   col conteggio delle prese azzerato, dal livello più basso.
 
-Questa versione rifà l'esercizio della [palestra per cani](palestracani.md) con questi criteri:
-- l'interruttore è letto **senza bloccare** il `loop()`, con la tecnica di [Rilascio non bloccante con millis()](pulsanti-rilascio-corte.md#1-versione-non-bloccante-con-millis): presa riconosciuta subito, rilascio confermato dopo 50 ms di livello basso;
+Questa versione rifà l'esercizio della [palestra per cani](/palestracani.md) con questi criteri:
+- l'interruttore è letto **senza bloccare** il `loop()`, con la tecnica di [Rilascio non bloccante con millis()](/pulsanti-rilascio-corte.md#1-versione-non-bloccante-con-millis): presa riconosciuta subito, rilascio confermato dopo 50 ms di livello basso;
 - tutti i **timer**, compresi i movimenti del motore, sono istanti salvati con `millis()` e controllati con `millis() - inizioStato >= T`: nessun `delay()` e nessuna libreria;
 - la FSM è uno `switch` sugli stati con, dentro ogni `case`, un `if ... else if` sugli ingressi.
 
@@ -25,7 +25,7 @@ Per dettagli sulle macchine a stati finiti (o FSM) vedi [FSM](indexstatifiniti.m
 
 Nella versione originale i movimenti del motore sono `delay()`: durante una discesa di 10 s il programma è fermo. Senza `delay()` un movimento dura molti giri di `loop()`, nei quali il sistema risponde in modo diverso (le prese non contano, la rinuncia non scatta), quindi **il movimento diventa uno stato**.
 
-I tre livelli invece rispondono agli stessi ingressi nello stesso modo: sono una **proprietà** dello stato, non tre stati (vedi la sezione *Stati* delle [Linee guida FSM](statifinitisviluppo.md)).
+I tre livelli invece rispondono agli stessi ingressi nello stesso modo: sono una **proprietà** dello stato, non tre stati (vedi la sezione *Stati* delle [Linee guida FSM](/statifinitisviluppo.md)).
 
 1. SALITA - motore up per 5 s: l'osso sale di un livello (stato iniziale: all'accensione l'osso è a terra e sale al livello 1)
 2. GIOCO - osso fermo, si contano le prese. Proprietà: `livello ∈ {1, 2, 3}`, mostrato dai led a barra
