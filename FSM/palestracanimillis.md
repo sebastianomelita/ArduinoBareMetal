@@ -295,4 +295,4 @@ Collegamenti (Arduino Uno): interruttore sul pin 2 verso 5V con pull-down da 10 
 | Rinuncia al livello 1 | nessuna presa per 10 s al livello 1 | prese azzerate, si resta al livello 1 |
 | Prese durante il movimento | prese mentre il motore sale | ignorate: al livello 1 le prese ripartono da zero |
 
->[Torna all'indice generale](indexstatifiniti.md)
+>[Torna all'indice generale](/indexstatifiniti.md)
