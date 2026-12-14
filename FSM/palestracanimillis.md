@@ -1,4 +1,4 @@
->[Torna all'indice generale](indexstatifiniti.md)
+>[Torna all'indice generale](/indexstatifiniti.md)
 
 # **PALESTRA PER CANI (versione non bloccante con millis)**
 
