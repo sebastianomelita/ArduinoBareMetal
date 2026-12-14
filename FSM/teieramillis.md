@@ -1,4 +1,4 @@
->[Torna all'indice generale](indexstatifiniti.md)
+>[Torna all'indice generale](/indexstatifiniti.md)
 
 # **TEIERA AUTOMATICA (versione non bloccante con millis)**
 
