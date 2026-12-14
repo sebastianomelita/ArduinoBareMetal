@@ -14,7 +14,7 @@ Scrivere un programma che realizzi il **gioco dei riflessi** ("semaforo veloce")
 6. se il giocatore preme P quando il rosso è ancora acceso commette una **falsa partenza**; se non preme entro 2 secondi dall'accensione del verde è **troppo lento**: in entrambi i casi il ROSSO lampeggia velocemente per 3 secondi;
 7. dopo i 3 secondi di segnalazione si passa alla manche successiva; finita l'ultima, si stampa la **media** dei tempi validi e il gioco torna a riposo.
 
-Il pulsante va letto senza mai bloccare il programma (niente `delay()` né attese sul rilascio), con la tecnica di [Rilascio non bloccante con millis()](pulsanti-rilascio-corte.md#1-versione-non-bloccante-con-millis) e i gesti di [Pressioni lunghe e conteggio](pressioni-lunghe-conteggio.md). Tutti i timer si realizzano con `millis()`, senza librerie.
+Il pulsante va letto senza mai bloccare il programma (niente `delay()` né attese sul rilascio), con la tecnica di [Rilascio non bloccante con millis()](/pulsanti-rilascio-corte.md#1-versione-non-bloccante-con-millis) e i gesti di [Pressioni lunghe e conteggio](/pressioni-lunghe-conteggio.md). Tutti i timer si realizzano con `millis()`, senza librerie.
 
 **Collegamenti** (Arduino Uno):
 
@@ -26,7 +26,7 @@ Il pulsante va letto senza mai bloccare il programma (niente `delay()` né attes
 | Led VERDE | 10 | 220 Ω in serie, catodo a GND |
 | A0 | A0 | scollegato: seme per `randomSeed()` |
 
-Per dettagli sulle macchine a stati finiti (o FSM) vedi [FSM](indexstatifiniti.md) e [Linee guida FSM](statifinitisviluppo.md)
+Per dettagli sulle macchine a stati finiti (o FSM) vedi [FSM](/indexstatifiniti.md) e [Linee guida FSM](/statifinitisviluppo.md)
 
 ## **Analisi**
 
