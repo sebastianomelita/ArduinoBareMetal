@@ -90,11 +90,11 @@ stateDiagram-v2
     ATTESA --> ATTESA : rilascio lungo / azzera record
     ATTESA --> SELEZIONE : rilascio breve / giallo fisso, clic = 1
     SELEZIONE --> SELEZIONE : rilascio / clic++
-    SELEZIONE --> PREPARAZIONE : pausa > 400 ms / manche = clic, rosso acceso
+    SELEZIONE --> PREPARAZIONE : pausa > 400 ms, P non premuto / manche = clic, rosso acceso
     PREPARAZIONE --> VIA : fine rosso, P non premuto / verde acceso
     PREPARAZIONE --> FINE : rilascio / esito = FALSA_PARTENZA
     VIA --> FINE : rilascio / stampa tempo, esito = VALIDO
-    VIA --> FINE : 2 s senza pressione / esito = TROPPO_LENTO
+    VIA --> FINE : 2 s, P non premuto / esito = TROPPO_LENTO
     FINE --> FINE : nessun ingresso / lampeggio secondo esito
     FINE --> PREPARAZIONE : 3 s, manche < totali / rosso acceso
     FINE --> ATTESA : 3 s, manche finite / stampa media
