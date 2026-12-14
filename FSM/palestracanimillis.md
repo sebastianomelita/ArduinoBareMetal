@@ -17,7 +17,7 @@ Questa versione rifà l'esercizio della [palestra per cani](/palestracani.md) co
 - tutti i **timer**, compresi i movimenti del motore, sono istanti salvati con `millis()` e controllati con `millis() - inizioStato >= T`: nessun `delay()` e nessuna libreria;
 - la FSM è uno `switch` sugli stati con, dentro ogni `case`, un `if ... else if` sugli ingressi.
 
-Per dettagli sulle macchine a stati finiti (o FSM) vedi [FSM](indexstatifiniti.md) e [Linee guida FSM](statifinitisviluppo.md)
+Per dettagli sulle macchine a stati finiti (o FSM) vedi [FSM](/indexstatifiniti.md) e [Linee guida FSM](/statifinitisviluppo.md)
 
 ## **Analisi**
 
