@@ -10,9 +10,9 @@ Scrivere un programma che realizzi una teiera automatica tale che:
 - l'erogazione termina dopo 3 secondi, passati i quali il led E si spegne.
 - una pressione prolungata del pulsante A (più di 3 secondi) spegne la teiera disattivando tutti i led.
 
-Questa versione rifà l'esercizio della [teiera](teiera.md) con questi criteri:
-- il pulsante è letto **senza bloccare** il `loop()`, con la tecnica di [Rilascio non bloccante con millis()](pulsanti-rilascio-corte.md#1-versione-non-bloccante-con-millis): pressione riconosciuta subito, rilascio confermato dopo 50 ms di livello basso;
-- la pressione **breve o lunga** si decide al rilascio, misurando la durata con `finePressione - inizioPressione`, come in [Pressioni lunghe e conteggio](pressioni-lunghe-conteggio.md) (sezione 2);
+Questa versione rifà l'esercizio della [teiera](/teiera.md) con questi criteri:
+- il pulsante è letto **senza bloccare** il `loop()`, con la tecnica di [Rilascio non bloccante con millis()](/pulsanti-rilascio-corte.md#1-versione-non-bloccante-con-millis): pressione riconosciuta subito, rilascio confermato dopo 50 ms di livello basso;
+- la pressione **breve o lunga** si decide al rilascio, misurando la durata con `finePressione - inizioPressione`, come in [Pressioni lunghe e conteggio](/pressioni-lunghe-conteggio.md) (sezione 2);
 - tutti i **timer** sono istanti salvati con `millis()` e controllati con `millis() - inizioStato >= T`, senza librerie;
 - la FSM è uno `switch` sugli stati con, dentro ogni `case`, un `if ... else if` sugli ingressi.
 
@@ -30,7 +30,7 @@ Gli input del sistema sono:
 
 Il testo dice che la pressione prolungata "spegne la teiera" senza limitarla a uno stato: qui vale **in tutti gli stati** (nella versione originale era gestita solo in BOLLITURA). In SPENTO lascia la teiera spenta: per accenderla serve una pressione breve.
 
-Per dettagli sulle macchine a stati finiti (o FSM) vedi [FSM](indexstatifiniti.md) e [Linee guida FSM](statifinitisviluppo.md)
+Per dettagli sulle macchine a stati finiti (o FSM) vedi [FSM](/indexstatifiniti.md) e [Linee guida FSM](/statifinitisviluppo.md)
 
 **Collegamenti** (Arduino Uno): pulsante A sul pin 2, verso 5V, con pull-down da 10 kΩ verso GND (premuto = `HIGH`); led S sul pin 12 e led E sul pin 13, ciascuno con una resistenza da 220 Ω.
 
