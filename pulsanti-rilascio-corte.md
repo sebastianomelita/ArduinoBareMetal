@@ -357,6 +357,48 @@ void loop() {
 </tr>
 </table>
 
+**Perché in `changed()` funzionerebbe anche senza `else`.** L'`else if` dice "se il pin non è appena
+cambiato, controlla se è fermo da abbastanza". Ma la stessa informazione è già nel timer: nel giro in
+cui il pin cambia, il primo `if` ha appena scritto `last = millis()`, quindi `millis() - last` vale
+circa 0 e la condizione `> 50` è falsa comunque. Si potrebbe scrivere anche così:
+
+```cpp
+  if (val != val0) {
+    val0 = val;
+    last = millis();      // il timer riparte
+  }
+  if (val != val00 &&     // nel giro del cambio:
+      millis() - last > 50) {  // vale ~0, falso
+    val00 = val;
+    return true;
+  }
+```
+
+Il pin è "rimasto fermo" non perché lo dice l'`else`, ma perché ogni variazione, anche un rimbalzo di
+un microsecondo, riporta `last` al momento attuale: `millis() - last > 50` significa proprio "nessuna
+variazione negli ultimi 50 ms". L'`else` rende esplicito a chi legge ciò che il timer garantisce già.
+
+**L'`else` che invece serve: nel `loop()`.** `changed()` restituisce `true` **una sola volta** per
+fronte e intanto aggiorna `val00`. Per agire su tutti e due i fronti va chiamata **una sola volta** per
+giro, e la scelta fra pressione e rilascio si fa guardando `val00`:
+
+```cpp
+void loop() {
+  if (changed()) {          // una sola chiamata
+    if (val00 == HIGH) {
+      doOnRise();           // pressione confermata
+    } else {
+      doOnFall();           // rilascio confermato
+    }
+  }
+}
+```
+
+Scrivere `if (changed() && val00 == LOW) ... else if (changed() && val00 == HIGH) ...` è un errore: alla
+pressione la prima chiamata restituisce `true` e porta `val00` a HIGH, il primo ramo salta, e la
+seconda chiamata trova `val00` già aggiornato e restituisce `false`. `doOnRise()` non verrebbe mai
+eseguita.
+
 **La stessa logica è nella libreria.** In `urutils.h` c'è la struct `Debouncer`, con le stesse
 variabili `val0`, `val00` e `last` e lo stesso metodo `changed()`: un oggetto per pulsante, creato con
 il livello di riposo.
