@@ -20,6 +20,19 @@ al rilascio (qui, come esempio, un toggle del LED).
 > Esempi con due task concorrenti, toggle e blink (pull-down): [toggle-blink-pulldown.md](toggle-blink-pulldown.md)
 > Tecniche bloccanti (waitUntilInputLow / waitUntilInputHigh), dalla più semplice alla più robusta: [pulsanti-bloccanti.md](pulsanti-bloccanti.md)
 
+## Le tecniche in breve
+
+Le tecniche di questa dispensa si riducono a **quattro meccanismi**. Le sezioni raggruppate nella prima riga sono lo stesso meccanismo scritto con strumenti diversi: cambia solo chi tiene il tempo (lo sketch con `millis()` o un oggetto di `urutils.h`).
+
+| Sez. | Meccanismo | Pressione | Rilascio | Buco a premuto | Spike a riposo | Nome in letteratura |
+| --- | --- | --- | --- | --- | --- | --- |
+| [1](#1-versione-non-bloccante-con-millis), [5](#5-versione-non-bloccante-con-difftimer), [6](#6-versione-non-bloccante-con-waituntilnb) | Timer che riparte a ogni lettura "premuto": `millis()`, DiffTimer, `waitUntilNB()` | subito | confermato (50 ms) | filtrato | **non filtrato** | eager-defer (asimmetrica) |
+| [2](#2-versione-con-schedulatore-non-bloccante) | Schedulatore | alla lettura (in media 25 ms) | alla lettura | solo se nessuna lettura ci cade dentro | solo se nessuna lettura ci cade dentro | campionamento a tempo base |
+| [3](#3-versione-non-bloccante-a-livello-stabile-con-changed) | Livello stabile: `changed()` | confermata (50 ms) | confermato (50 ms) | filtrato | filtrato | defer, *stable interval* |
+| [4](#4-senza-conferma-il-primo-cambio-è-creduto-subito) | Lockout | subito | subito | **non filtrato** | **non filtrato** | eager, *lock-out* |
+
+I rimbalzi alla pressione e al rilascio sono filtrati da tutte e quattro. Gli interrupt su entrambi i fronti e le tecniche bloccanti di [pulsanti-bloccanti.md](pulsanti-bloccanti.md) si comportano come la prima riga. I nomi dell'ultima colonna sono quelli usati nel firmware per tastiere QMK (*eager*, *defer*) e nella libreria Bounce2 (*stable interval*, *lock-out*).
+
 ## 1. Versione non bloccante con millis()
 
 > **Rileva:** rimbalzi alla pressione e al rilascio, buco a pulsante premuto. **Non rileva:** spike a riposo (pressione e rilascio falsi).
@@ -1194,12 +1207,16 @@ La condizione è che il ```loop()``` resti veloce: con ```delay()``` o funzioni 
 
 **Il livello stabile (`changed()`)** fa la stessa cosa del polling veloce, ma in **tutte e due** le direzioni: anche la pressione viene accettata solo dopo il tempo di antirimbalzo di livello fermo. Il polling veloce, gli interrupt e le tecniche bloccanti accettano la pressione alla prima lettura alta, quindi uno spike alto a pulsante rilasciato (tipico del pull-down con cavi lunghi, perché a riposo il pin è tenuto basso solo dalla resistenza) diventa una pressione e un rilascio falsi; il livello stabile lo scarta. Il prezzo è un ritardo pari al tempo di antirimbalzo anche sulla pressione, e la perdita delle pressioni più brevi di quel tempo. È la scelta giusta quando l'ingresso arriva da lontano o in un ambiente disturbato, ad esempio i sensori di un nastro trasportatore.
 
-| Tecnica | Rimbalzi | Disturbo breve a pulsante premuto | Spike alto a pulsante rilasciato |
-| --- | --- | --- | --- |
-| millis(), DiffTimer, waitUntilNB(), interrupt, tecniche bloccanti | filtrati | filtrato | **non filtrato** |
-| Schedulatore | filtrati | filtrato solo se nessuna lettura ci cade dentro | filtrato solo se nessuna lettura ci cade dentro |
-| Livello stabile (`changed()`) | filtrati | filtrato | filtrato |
-| Senza conferma (lockout, sezione 4) | filtrati | **non filtrato** | **non filtrato** |
+**In pratica: quale tecnica per quale situazione.**
+
+| Situazione | Tecnica | Perché |
+| --- | --- | --- |
+| Esercitazioni, toggle e menu con pulsanti in buono stato e cavi corti | Timer che riparte ([1](#1-versione-non-bloccante-con-millis), [5](#5-versione-non-bloccante-con-difftimer), [6](#6-versione-non-bloccante-con-waituntilnb)) | pressione pronta, rilascio confermato |
+| Contatori, start di una macchina, cavi lunghi o vicino a motori, sensori che contano pezzi | Livello stabile ([3](#3-versione-non-bloccante-a-livello-stabile-con-changed)) | è l'unica che filtra anche lo spike a riposo |
+| Giochi e comandi che devono partire senza ritardo, con un errore raro tollerato | Lockout ([4](#4-senza-conferma-il-primo-cambio-è-creduto-subito)) | la più pronta, in tutte e due le direzioni |
+| Molti ingressi letti insieme, programma già organizzato a tempo base | Schedulatore ([2](#2-versione-con-schedulatore-non-bloccante)) | una lettura ogni `TBASE` per tutti gli ingressi |
+| `loop()` lento o con elaborazioni pesanti | Interrupt su entrambi i fronti | vedono ogni fronte anche con il `loop()` lento |
+| Programma semplice, con una sola attività | Tecniche bloccanti ([pulsanti-bloccanti.md](pulsanti-bloccanti.md)) | codice più corto, ma il `loop()` si ferma durante l'attesa |
 
 **Gli interrupt su entrambi i fronti** fanno la stessa cosa del polling veloce: vedono ogni fronte, rimbalzi e disturbi compresi, e fanno ripartire il conteggio del tempo di antirimbalzo. In più funzionano anche quando il ```loop()``` è lento: sono la scelta giusta quando il ciclo principale ha altro di pesante da fare.
 
