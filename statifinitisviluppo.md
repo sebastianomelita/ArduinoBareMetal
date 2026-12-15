@@ -114,7 +114,7 @@ La forma del codice si legge dalla **disposizione delle caselle piene**:
 - se le caselle piene si **addensano per righe**, e ogni riga è diversa dalle altre, conviene **"prima gli stati"**: ogni riga diventa un `case` dello switch, con dentro i soli ingressi attivi di quello stato;
 - se una **colonna** ha lo **stesso stato di arrivo** in tutte le sue caselle piene, conviene **"prima gli ingressi"**: la colonna diventa un **unico ramo** dell'if-else-if, senza switch interno sugli stati (è la regola semplificativa della [mappatura 1:1](#mappatura-11-stato-ingresso)).
 
-Nel **debounce lockout** ([debouncerLockoutFSM.md](debouncerLockoutFSM.md)) ogni stato ha **un solo ingresso attivo**: negli stati stabili conta solo il pin, in quelli bloccati solo lo scadere dei 50 ms. Le caselle piene sono una per riga, ogni riga fa una cosa diversa: la matrice si legge **per righe** e il codice naturale è **prima gli stati**.
+Nel **debounce lockout** ([/FSM/debouncerLockoutFSM.md](debouncerLockoutFSM.md)) ogni stato ha **un solo ingresso attivo**: negli stati stabili conta solo il pin, in quelli bloccati solo lo scadere dei 50 ms. Le caselle piene sono una per riga, ogni riga fa una cosa diversa: la matrice si legge **per righe** e il codice naturale è **prima gli stati**.
 
 <p align="center">
   <img src="img/matrice-stati-ingressi-lockout.svg" alt="Matrice stati-ingressi del debounce lockout: una sola casella piena per riga" width="600">
