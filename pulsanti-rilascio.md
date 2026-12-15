@@ -549,8 +549,11 @@ cambio**. A riposo, o a pulsante premuto da tempo, la condizione è sempre vera 
 giro: il primo cambio è visto e creduto **subito**. La finestra di 50 ms si apre solo **dopo** l'evento,
 per non vedere i rimbalzi che lo seguono.
 
+La tecnica più facile da confondere con il lockout è la versione 1: anche lì la pressione è creduta subito. La differenza è nel rilascio: la versione 1 lo **conferma** con 50 ms di livello basso, il lockout lo crede **subito** come la pressione.
+
 | | Quando si legge il pin | Quando un cambio diventa un evento | Ruolo dei 50 ms |
 | --- | --- | --- | --- |
+| millis() e DiffTimer (sez. 1 e 5) | a ogni giro | pressione **subito**; rilascio dopo 50 ms senza letture "premuto" | **prima** del rilascio: conferma (la pressione non è confermata) |
 | Schedulatore | una volta ogni 50 ms, sempre | alla prima lettura che lo vede (in media 25 ms dopo) | intervallo fra due letture |
 | `changed()` (livello stabile) | a ogni giro | dopo 50 ms di livello fermo, cioè 50 ms dopo l'ultimo rimbalzo | **prima** dell'evento: conferma |
 | Lockout (questa sezione) | a ogni giro, tranne nei 50 ms dopo un evento | **subito**, alla prima lettura | **dopo** l'evento: finestra in cui i cambi sono ignorati |
@@ -727,13 +730,16 @@ lascerebbero un errore permanente.
 La variante con `delay(50)` al posto di `t0`, proposta dal Makeability Lab, è **bloccante**: si trova
 nella sezione 0 di [pulsanti-bloccanti.md](pulsanti-bloccanti.md).
 
-### Variante: pressione e rilascio scritti separati
+### Variante del lockout: pressione e rilascio scritti separati
 
-> **Rileva e non rileva** le stesse situazioni del lockout: è lo stesso algoritmo, scritto in un altro modo.
+> **Rileva:** rimbalzi alla pressione e al rilascio. **Non rileva:** buco a pulsante premuto (rilascio e pressione falsi) e spike a riposo (pressione e rilascio falsi). Sono le stesse situazioni del lockout: è lo stesso algoritmo, scritto in un altro modo.
 >
 > **Prontezza** su pressione e rilascio, tutti e due creduti al primo cambio; dopo ogni cambio accettato, 50 ms di blocco.
 >
 > **Applicazioni tipiche:** le stesse del lockout. È la forma che viene naturale scrivendo il codice da zero, con un ramo per la pressione e uno per il rilascio, e rende più facile mettere azioni diverse sui due fronti.
+
+Anche questo è un **lockout**: ogni cambio è creduto **subito**, alla prima lettura, e per i 50 ms
+successivi i cambi sono ignorati. I 50 ms vengono **dopo** l'evento, non prima: non c'è nessuna conferma.
 
 Invece di un solo `if` che confronta la lettura con il livello accettato, si scrivono **due rami**, uno
 per fronte. `statoPremuto` è il livello accettato, ma espresso come "premuto sì/no" invece che come HIGH/LOW:
