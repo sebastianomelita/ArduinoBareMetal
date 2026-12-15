@@ -517,6 +517,190 @@ void loop() {
 **Dove va bene.** Dove conta la prontezza e un errore raro è accettabile, come nei **videogiochi**. La
 spiegazione completa, con il confronto con lo schedulatore e con `changed()`, è nella sezione 4 di
 [pulsanti-rilascio.md](pulsanti-rilascio.md); la variante con `delay()` è nella sezione 0 di [pulsanti-bloccanti.md](pulsanti-bloccanti.md).
+
+### Variante: pressione e rilascio scritti separati
+
+> **Rileva e non rileva** le stesse situazioni del lockout: è lo stesso algoritmo, scritto in un altro modo.
+>
+> **Prontezza** su pressione e rilascio, tutti e due creduti al primo cambio; dopo ogni cambio accettato, 50 ms di blocco.
+>
+> **Applicazioni tipiche:** le stesse del lockout. È la forma che viene naturale scrivendo il codice da zero, con un ramo per la pressione e uno per il rilascio, e rende più facile mettere azioni diverse sui due fronti.
+
+Invece di un solo `if` che confronta la lettura con il livello accettato, si scrivono **due rami**, uno
+per fronte. `statoPremuto` è il livello accettato, ma espresso come "premuto sì/no" invece che come HIGH/LOW:
+per questo parte da `false` sia nel pull-down sia nel pull-up, e cambiano solo i livelli letti.
+`ultimoCambio` è il `t0` del lockout: si aggiorna **in tutti e due i rami**, alla pressione e al rilascio
+accettati.
+
+È proprio questo il punto: se si salvasse il tempo solo alla pressione, il controllo dei 50 ms sulla
+pressione misurerebbe il tempo dalla pressione precedente, sarebbe sempre vero e un rimbalzo al
+rilascio verrebbe contato come una nuova pressione. Salvandolo anche al rilascio, ogni ramo misura il
+tempo dal cambio accettato che lo precede: la pressione dal rilascio, il rilascio dalla pressione.
+
+<table>
+<tr>
+<th>Pull-down: azione sul fronte di discesa</th>
+<th>Pull-up: azione sul fronte di salita</th>
+</tr>
+<tr>
+<td>
+
+```cpp
+const byte P1  = 2;
+const byte LED = 13;
+bool stato = LOW;
+bool statoPremuto = false;  // livello
+                            // accettato
+unsigned long ultimoCambio = 0;
+                 // ultimo cambio accettato
+
+void doOnFall() {
+  // RILASCIO (fronte di discesa):
+  // creduto alla prima lettura LOW.
+  // Esempio: toggle, inverte lo
+  // stato del LED a ogni rilascio.
+  stato = !stato;
+  digitalWrite(LED, stato);
+}
+
+void setup() {
+  pinMode(P1, INPUT);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  byte valore = digitalRead(P1);
+
+  if (valore == HIGH && !statoPremuto &&
+      millis() - ultimoCambio > 50) {
+    // PRESSIONE: creduta subito,
+    // poi 50 ms di blocco
+    statoPremuto = true;
+    ultimoCambio = millis();
+  } else if (valore == LOW && statoPremuto &&
+             millis() - ultimoCambio > 50) {
+    // RILASCIO: creduto subito,
+    // poi 50 ms di blocco
+    statoPremuto = false;
+    ultimoCambio = millis();
+    doOnFall();
+  }
+}
+```
+
+</td>
+<td>
+
+```cpp
+const byte P1  = 2;
+const byte LED = 13;
+bool stato = LOW;
+bool statoPremuto = false;  // livello
+                            // accettato
+unsigned long ultimoCambio = 0;
+                 // ultimo cambio accettato
+
+void doOnRise() {
+  // RILASCIO (fronte di salita):
+  // creduto alla prima lettura HIGH.
+  // Esempio: toggle, inverte lo
+  // stato del LED a ogni rilascio.
+  stato = !stato;
+  digitalWrite(LED, stato);
+}
+
+void setup() {
+  pinMode(P1, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  byte valore = digitalRead(P1);
+
+  if (valore == LOW && !statoPremuto &&
+      millis() - ultimoCambio > 50) {
+    // PRESSIONE: creduta subito,
+    // poi 50 ms di blocco
+    statoPremuto = true;
+    ultimoCambio = millis();
+  } else if (valore == HIGH && statoPremuto &&
+             millis() - ultimoCambio > 50) {
+    // RILASCIO: creduto subito,
+    // poi 50 ms di blocco
+    statoPremuto = false;
+    ultimoCambio = millis();
+    doOnRise();
+  }
+}
+```
+
+</td>
+</tr>
+</table>
+
+**Esempio senza `else if`: contatore a tre LED.** Qui l'azione è alla **pressione**, che nel lockout
+è creduta subito: ogni pressione fa avanzare un contatore 0, 1, 2, 3, 0, ... e accende il LED
+corrispondente (0 = tutti spenti). I due rami sono scritti come due `if` separati.
+
+```cpp
+const byte P1   = 2;
+const byte LED1 = 11;
+const byte LED2 = 12;
+const byte LED3 = 13;
+int click = 0;
+bool statoPremuto = false;       // livello accettato
+unsigned long ultimoCambio = 0;  // ultimo cambio accettato
+
+void doOnRise() {
+  // PRESSIONE (fronte di salita):
+  // avanza il contatore e accende
+  // il LED corrispondente
+  click++;
+  if (click > 3) click = 0;
+  digitalWrite(LED1, click == 1);
+  digitalWrite(LED2, click == 2);
+  digitalWrite(LED3, click == 3);
+}
+
+void setup() {
+  pinMode(P1, INPUT);
+  pinMode(LED1, OUTPUT);
+  pinMode(LED2, OUTPUT);
+  pinMode(LED3, OUTPUT);
+}
+
+void loop() {
+  byte valore = digitalRead(P1);
+
+  if (valore == HIGH && !statoPremuto &&
+      millis() - ultimoCambio > 50) {
+    statoPremuto = true;         // pressione
+    ultimoCambio = millis();
+    doOnRise();
+  }
+  if (valore == LOW && statoPremuto &&
+      millis() - ultimoCambio > 50) {
+    statoPremuto = false;        // rilascio
+    ultimoCambio = millis();
+  }
+}
+```
+
+**Perché funziona anche senza `else`.** I due `if` non possono essere veri nello stesso giro, per due motivi:
+- chiedono livelli opposti: il primo `valore == HIGH`, il secondo `valore == LOW`, e `valore` è letto una
+  sola volta per giro, quindi non cambia fra i due controlli;
+- se il primo scatta, aggiorna `ultimoCambio`, e nel secondo `millis() - ultimoCambio` vale circa 0: il
+  blocco di 50 ms lo esclude comunque.
+
+L'`else` quindi è già implicito nelle condizioni; scriverlo serve solo a renderlo esplicito a chi legge.
+Unendo i due rami si torna al singolo `if` del lockout: `statoPremuto` fa la parte di `stabile`, e la
+condizione `val != stabile` riassume le due coppie "HIGH e non premuto" e "LOW e premuto".
+
+> L'azione alla pressione è un'eccezione rispetto al resto di questa dispensa. Va bene qui perché il
+> lockout crede subito alla pressione; il prezzo è che uno spike alto a pulsante rilasciato fa avanzare
+> il contatore. Se l'ingresso è disturbato conviene `changed()` (sezione 3), che conferma anche la
+> pressione. Perché di solito si agisce al rilascio: [debounce-fenomeni.md, sezioni 5 e 6](debounce-fenomeni.md#5-pressione-o-rilascio-quando-agire).
+
 ## 5. Versione non bloccante con DiffTimer
 
 > **Rileva:** rimbalzi alla pressione e al rilascio, buco a pulsante premuto. **Non rileva:** spike a riposo (pressione e rilascio falsi).
