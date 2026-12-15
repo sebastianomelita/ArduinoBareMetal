@@ -103,6 +103,31 @@ Possiamo osservare una stessa struttura di macchina a stati, da due **prospettiv
 - Se la struttura è tale che solo **pochi ingressi** sono **rilevanti** per ogni stato (pochi ingressi **attivi** che si addensano su ciascun stato) → approccio "**prima gli stati**"
 - Se la struttura è tale che solo **pochi stati** sono **sensibili** a ogni ingresso (pochi stati **raggiungibili** che si addensano su ciascun ingresso) → approccio "**prima gli ingressi**"
 
+### **Matrice stati-ingressi**
+
+Le due prospettive della clusterizzazione si vedono **a colpo d'occhio** scrivendo la tabella delle transizioni come una **matrice**:
+- sulle **righe** gli **stati**, sulle **colonne** gli **ingressi**;
+- in ogni casella lo **stato successivo** generato dalla coppia (**ingresso, stato_corrente**);
+- un trattino **—** dove l'ingresso **non ha effetto** in quello stato: nel diagramma è un arco chiuso sullo stato stesso, nel codice semplicemente non compare.
+
+La forma del codice si legge dalla **disposizione delle caselle piene**:
+- se le caselle piene si **addensano per righe**, e ogni riga è diversa dalle altre, conviene **"prima gli stati"**: ogni riga diventa un `case` dello switch, con dentro i soli ingressi attivi di quello stato;
+- se una **colonna** ha lo **stesso stato di arrivo** in tutte le sue caselle piene, conviene **"prima gli ingressi"**: la colonna diventa un **unico ramo** dell'if-else-if, senza switch interno sugli stati (è la regola semplificativa della [mappatura 1:1](#mappatura-11-stato-ingresso)).
+
+Nel **debounce lockout** ([debouncerLockoutFSM.md](debouncerLockoutFSM.md)) ogni stato ha **un solo ingresso attivo**: negli stati stabili conta solo il pin, in quelli bloccati solo lo scadere dei 50 ms. Le caselle piene sono una per riga, ogni riga fa una cosa diversa: la matrice si legge **per righe** e il codice naturale è **prima gli stati**.
+
+<p align="center">
+  <img src="img/matrice-stati-ingressi-lockout.svg" alt="Matrice stati-ingressi del debounce lockout: una sola casella piena per riga" width="600">
+</p>
+
+Nel **nastro trasportatore** del paragrafo successivo le colonne **pezzo in ingresso** e **pezzo in uscita** portano **sempre** allo stesso stato, da qualunque stato partano: la matrice si legge **per colonne** e il codice naturale è **prima gli ingressi**. La colonna del **timer di volo** invece ha una **sola** casella piena: quell'ingresso conta solo in ```TRASPORTO_STIMATO```, e infatti nel codice è l'unico controllo che verifica anche lo stato corrente (```stato_corrente == TRASPORTO_STIMATO && volo.get() > 10000```). La colonna **immediata** è la transizione senza ingresso da ```PEZZO_PRONTO```, stato transitorio che nel codice viene attraversato dentro il ramo del pezzo in uscita.
+
+<p align="center">
+  <img src="img/matrice-stati-ingressi-nastro.svg" alt="Matrice stati-ingressi del nastro trasportatore: colonne con un unico stato di arrivo" width="740">
+</p>
+
+Spesso il risultato è una **forma mista**, come nel codice del nastro: prima gli ingressi con colonna **uniforme** (eventi "dominanti" come rilevamenti, emergenze o reset), poi la verifica dello stato per gli ingressi che contano in **pochi stati**. Nella matrice equivale a togliere le colonne uniformi e leggere **per righe** quello che resta.
+
 ### **Complessità**
 
 La **complessità** dell'elaborazione dell'ingresso dovrebbe guidare la scelta dell'approccio.
@@ -144,6 +169,8 @@ In altre parole, lo **stato successivo** all'ingresso ```Rilevamento pezzo in in
 Si potrebbe formulare la seguente regola:
 
 **Quando un determinato ingresso causa sempre la stessa transizione di stato, indipendentemente dallo stato di partenza, non è necessario verificare lo stato corrente prima di effettuare la transizione.**
+
+Nella [matrice stati-ingressi](#matrice-stati-ingressi) questa condizione si riconosce da una **colonna** che ha lo **stesso stato di arrivo** in tutte le sue caselle piene.
 
 La **regola** operativamente potrebbe portare a delle **semplificazioni** nel codice:
 - in un contesto **"prima gli ingressi e poi gli stati"**, consente di **eliminare gli if-else-if interni sugli stati**, dato che ad ogni ingresso di questo tipo è possibile associare un **unico stato**.
