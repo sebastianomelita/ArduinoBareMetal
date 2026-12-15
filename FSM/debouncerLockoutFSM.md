@@ -1,9 +1,9 @@
->[Torna all'indice](indexpulsanti.md)
+>[Torna all'indice](/indexpulsanti.md)
 
 # Il lockout come macchina a stati (prima gli stati)
 
-Questa dispensa riscrive il debounce **lockout** della sezione 4 di [pulsanti-rilascio.md](pulsanti-rilascio.md)
-come **macchina a stati finiti**, seguendo le convenzioni di [statifinitisviluppo.md](statifinitisviluppo.md),
+Questa dispensa riscrive il debounce **lockout** della sezione 4 di [pulsanti-rilascio.md](/pulsanti-rilascio.md)
+come **macchina a stati finiti**, seguendo le convenzioni di [statifinitisviluppo.md](/statifinitisviluppo.md),
 nella forma **prima gli stati**: uno `switch` sullo stato corrente, e dentro ogni `case` solo gli ingressi
 che contano in quello stato.
 
@@ -13,8 +13,8 @@ che contano in quello stato.
 >
 > È lo stesso algoritmo della sezione 4: cambia solo la forma, che rende visibili gli stati nascosti nella condizione sul tempo.
 
-> La versione a livello stabile, `changed()`, come macchina a stati: [debouncerFSM.md](debouncerFSM.md)
-> I fenomeni da filtrare (rimbalzi, buchi, spike): [debounce-fenomeni.md](debounce-fenomeni.md)
+> La versione a livello stabile, `changed()`, come macchina a stati: [debouncerFSM.md](/debouncerFSM.md)
+> I fenomeni da filtrare (rimbalzi, buchi, spike): [debounce-fenomeni.md](/debounce-fenomeni.md)
 
 ## 1. Gli stati
 
@@ -263,7 +263,7 @@ diagramma sono gli stessi, perché gli stati parlano di "premuto" e "rilasciato"
 
 ## 5. Dalla macchina a stati al codice compatto
 
-Il codice della sezione 4 di [pulsanti-rilascio.md](pulsanti-rilascio.md) è questa stessa macchina con
+Il codice della sezione 4 di [pulsanti-rilascio.md](/pulsanti-rilascio.md) è questa stessa macchina con
 gli stati **fusi a coppie**:
 
 | Macchina a stati | Lockout compatto |
@@ -281,7 +281,7 @@ lockout a mano, salvare `t0` solo alla pressione, corrisponde a **dimenticare lo
 
 ## 6. Perché prima gli stati
 
-Le convenzioni di [statifinitisviluppo.md](statifinitisviluppo.md) danno due criteri principali: si
+Le convenzioni di [statifinitisviluppo.md](/statifinitisviluppo.md) danno due criteri principali: si
 raggruppa il codice intorno all'elemento **meno numeroso**, e la forma prima gli stati permette di
 analizzare il `loop()` **uno stato alla volta**.
 
@@ -297,9 +297,9 @@ transizione ripetuta in ogni `case`. È la forma usata per `changed()` in [debou
 
 ## Riferimenti
 
-- [statifinitisviluppo.md](statifinitisviluppo.md): convenzioni per lo sviluppo di una macchina a stati
-- [pulsanti-rilascio.md](pulsanti-rilascio.md): il lockout in forma compatta (sezione 4) e le altre tecniche
-- [pulsanti-rilascio-corte.md](pulsanti-rilascio-corte.md): versioni corte, solo azione al rilascio
-- [debouncerFSM.md](debouncerFSM.md): `changed()` come macchina a stati
+- [statifinitisviluppo.md](/statifinitisviluppo.md): convenzioni per lo sviluppo di una macchina a stati
+- [pulsanti-rilascio.md](/pulsanti-rilascio.md): il lockout in forma compatta (sezione 4) e le altre tecniche
+- [pulsanti-rilascio-corte.md](/pulsanti-rilascio-corte.md): versioni corte, solo azione al rilascio
+- [debouncerFSM.md](/debouncerFSM.md): `changed()` come macchina a stati
 
->[Torna all'indice](indexpulsanti.md)
+>[Torna all'indice](/indexpulsanti.md)
