@@ -433,6 +433,15 @@ riposo.
 Non è uno schedulatore: `t0` non si aggiorna a ogni lettura ma **solo quando si accetta un cambio**,
 quindi a pulsante fermo la condizione `millis() - t0 > 50` è sempre vera e il pin è letto a ogni giro.
 
+| | Quando si legge il pin | Quando un cambio diventa un evento | Ruolo dei 50 ms |
+| --- | --- | --- | --- |
+| millis() e DiffTimer (sez. 1 e 5) | a ogni giro | pressione **subito**; rilascio dopo 50 ms senza letture "premuto" | **prima** del rilascio: conferma (la pressione non è confermata) |
+| Schedulatore (sez. 2) | una volta ogni 50 ms, sempre | alla prima lettura che lo vede (in media 25 ms dopo) | intervallo fra due letture |
+| `changed()` (sez. 3) | a ogni giro | dopo 50 ms di livello fermo, cioè 50 ms dopo l'ultimo rimbalzo | **prima** dell'evento: conferma |
+| Lockout (questa sezione) | a ogni giro, tranne nei 50 ms dopo un evento | **subito**, alla prima lettura | **dopo** l'evento: finestra in cui i cambi sono ignorati |
+
+La tecnica più facile da confondere con il lockout è la versione 1: anche lì la pressione è creduta subito. La differenza è nel rilascio: la versione 1 lo **conferma** con 50 ms di livello basso, il lockout lo crede **subito** come la pressione.
+
 <p align="center">
   <img src="img/debounce-confronto-lockout.png" alt="Confronto fra lockout, schedulatore e changed() sullo stesso segnale" width="900">
 </p>
@@ -560,13 +569,16 @@ void loop() {
 spiegazione completa, con il confronto con lo schedulatore e con `changed()`, è nella sezione 4 di
 [pulsanti-rilascio.md](pulsanti-rilascio.md); la variante con `delay()` è nella sezione 0 di [pulsanti-bloccanti.md](pulsanti-bloccanti.md).
 
-### Variante: pressione e rilascio scritti separati
+### Variante del lockout: pressione e rilascio scritti separati
 
-> **Rileva e non rileva** le stesse situazioni del lockout: è lo stesso algoritmo, scritto in un altro modo.
+> **Rileva:** rimbalzi alla pressione e al rilascio. **Non rileva:** buco a pulsante premuto (rilascio e pressione falsi) e spike a riposo (pressione e rilascio falsi). Sono le stesse situazioni del lockout: è lo stesso algoritmo, scritto in un altro modo.
 >
 > **Prontezza** su pressione e rilascio, tutti e due creduti al primo cambio; dopo ogni cambio accettato, 50 ms di blocco.
 >
 > **Applicazioni tipiche:** le stesse del lockout. È la forma che viene naturale scrivendo il codice da zero, con un ramo per la pressione e uno per il rilascio, e rende più facile mettere azioni diverse sui due fronti.
+
+Anche questo è un **lockout**: ogni cambio è creduto **subito**, alla prima lettura, e per i 50 ms
+successivi i cambi sono ignorati. I 50 ms vengono **dopo** l'evento, non prima: non c'è nessuna conferma.
 
 Invece di un solo `if` che confronta la lettura con il livello accettato, si scrivono **due rami**, uno
 per fronte. `statoPremuto` è il livello accettato, ma espresso come "premuto sì/no" invece che come HIGH/LOW:
