@@ -102,7 +102,7 @@ A seconda della direzione in cui viaggiano i dati, si sceglie il tipo di passagg
 | Uscita | funzione → chiamante | per riferimento `&` | `int &quoziente` |
 | Ingresso e uscita | nei due sensi | per riferimento `&` | `int &n` in `aggiungi(v, n, x)` |
 
-*Diagram: I parametri collegano il chiamante alla funzione, in entrata e in uscita (scopo dei parametri · ingresso e uscita tra chiamante e funzione)*
+<img src="img/01-parametri.svg" alt="I parametri collegano il chiamante alla funzione, in entrata e in uscita" width="760">
 
 Nello schema, `main` passa a `dividi` due dati di ingresso (17 e 5) e due variabili da riempire (`q` e `r`). La funzione non sa come si chiamano nel `main`: lavora con i suoi nomi `dividendo`, `divisore`, `quoziente` e `resto`, e tramite i riferimenti i risultati arrivano in `q` e `r`.
 
@@ -196,7 +196,7 @@ Il processore esegue le istruzioni una dopo l'altra. Un suo registro, il **progr
 
 Nel linguaggio macchina questi salti corrispondono a istruzioni apposite, per esempio `CALL` e `RET` nei processori x86.
 
-*Diagram: Ogni chiamata è un salto di andata e uno di ritorno (salti di chiamata e di ritorno · main con due chiamate a quadrato)*
+<img src="img/02-salti.svg" alt="Ogni chiamata è un salto di andata e uno di ritorno" width="760">
 
 L'indirizzo di ritorno va salvato perché il codice della funzione è uno solo, ma può essere chiamato da punti diversi: la prima volta deve tornare a 102, la seconda a 105. Se una funzione ne chiama un'altra, gli indirizzi di ritorno si impilano uno sopra l'altro e vengono ripresi in ordine inverso: l'ultimo salvato è il primo usato. Ecco perché si usa una **pila** (stack). Le funzioni inline espanse dal compilatore non fanno nessuno di questi salti (capitolo 11).
 
@@ -242,7 +242,7 @@ int fattoriale(int n) {
 int f = fattoriale(3);   // 6
 ```
 
-*Diagram: Il codice di fattoriale esiste una volta, i suoi dati una volta per chiamata (fattoriale(3) · una copia del codice, un record per chiamata)*
+<img src="img/03-fattoriale-stack.svg" alt="Il codice di fattoriale esiste una volta, i suoi dati una volta per chiamata" width="760">
 
 Nel momento in cui `fattoriale(1)` è in esecuzione ci sono tre chiamate attive: tre record, ognuno con la sua `n`, ma una sola copia delle istruzioni. Quando `fattoriale(1)` restituisce 1, il suo record viene liberato e riprende `fattoriale(2)`, che ritrova la sua `n = 2` intatta.
 
@@ -302,7 +302,7 @@ int main() {
 }
 ```
 
-*Diagram: Lo stack cresce a ogni chiamata e si accorcia a ogni return (stack durante le chiamate annidate · main, media, somma)*
+<img src="img/04-stack-annidate.svg" alt="Lo stack cresce a ogni chiamata e si accorcia a ogni return" width="760">
 
 Al passo 3 lo stack è al massimo: tre record, uno sopra l'altro. Le due variabili `s` di `media` e di `somma` non si confondono perché stanno in record diversi. Al passo 4 il record di `somma` viene tolto, e con lui la sua `s` e la sua `i`: per questo una variabile locale non sopravvive al `return`, e non si deve mai restituire l'indirizzo di un array locale (paragrafo 7.9).
 
@@ -330,7 +330,7 @@ int main() {
 }
 ```
 
-*Diagram: Lo stack mentre quadrato(3) è in esecuzione (record di attivazione · parametro, indirizzo di ritorno, variabile locale)*
+<img src="img/05-record-attivazione.svg" alt="Lo stack mentre quadrato(3) è in esecuzione" width="760">
 
 Leggendo lo stack dal basso: prima le variabili del `main`, poi il parametro `x` con la copia di 3, poi l'indirizzo di ritorno 102 salvato dalla chiamata, infine la variabile locale `r`. Lo stack pointer indica la cima. Quando `quadrato` esegue `return`, il processore legge 102 dallo stack e ci salta, le tre celle di `quadrato` vengono tolte e il risultato 9 viene assegnato ad `a`.
 
@@ -350,7 +350,7 @@ Nello stack, quindi, ogni record di attivazione contiene **due tipi di informazi
 | `F1` | V1: parametri e variabili locali di `F1` | R1: istruzione di `main` dopo «chiama F1» |
 | `F2` | V2: parametri e variabili locali di `F2` | R2: istruzione di `F1` dopo «chiama F2» |
 
-*Diagram: Per ogni chiamata lo stack conserva le variabili V e l'indirizzo di ritorno R (chiamate annidate · variabili V e indirizzi di ritorno R nello stack)*
+<img src="img/06-stack-v-r.svg" alt="Per ogni chiamata lo stack conserva le variabili V e l'indirizzo di ritorno R" width="760">
 
 I record sono uno sopra l'altro nell'ordine delle chiamate. Ogni R punta al codice della funzione che si trova **sotto** nello stack, cioè al chiamante. Quando `F2` termina, si toglie il suo record (V2 e R2), si salta a R2 e si continua in `F1`. Quando `F1` termina, si toglie V1 e R1, si salta a R1 e si continua nel `main`. Variabili e indirizzi di ritorno escono dallo stack **insieme e nell'ordine inverso** a quello di ingresso.
 
@@ -387,6 +387,10 @@ I grandi array vanno dichiarati globali, `static` o, più avanti nel corso, allo
 | Dati globali e static | Variabili globali, variabili `static`, costanti | Tutta l'esecuzione |
 | Stack | Record di attivazione: parametri, variabili locali, indirizzi di ritorno | Dalla chiamata al `return` |
 | Heap | Memoria allocata con `new` (si studia più avanti) | Finché non viene liberata con `delete` |
+
+<img src="img/07-mappa-memoria.svg" alt="Lo stack parte dalla fine della memoria e sale verso l'heap" width="760">
+
+Le zone si leggono dall’indirizzo 0, in alto, verso il basso. All’inizio ci sono il **codice** e i **dati globali e static**, che hanno una dimensione fissa per tutta l’esecuzione. Poi viene l’**heap**, che cresce verso gli indirizzi più alti, cioè verso il basso nello schema. Lo **stack** parte dal fondo della memoria e cresce verso gli indirizzi più bassi: nello schema sale, come la pila degli altri disegni della dispensa. In mezzo resta lo **spazio libero**, in cui stack e heap crescono uno verso l’altro. La disposizione esatta e le dimensioni dipendono dal sistema operativo e dal processore.
 
 ### 3.4 Variabili globali
 
@@ -460,7 +464,7 @@ Nel main a = 5
 
 `a` e `n` occupano due celle di memoria diverse: cambiare `n` non tocca `a`.
 
-*Diagram: Per valore: la funzione lavora su una copia, a resta 5 (passaggio per valore · memoria durante la chiamata)*
+<img src="img/08-passaggio-valore.svg" alt="Per valore: la funzione lavora su una copia, a resta 5" width="760">
 
 Alla chiamata il valore di `a` viene copiato in `n`, una cella nuova: tutto ciò che la funzione fa su `n` resta nella copia.
 
@@ -554,7 +558,7 @@ La chiamata si scrive esattamente come prima, `raddoppia(a)`: è solo l'intestaz
 | Dopo `n = n * 2` | 10 | è `a`, quindi 10 |
 | Dopo il ritorno al main | 10 | il nome `n` sparisce, `a` resta 10 |
 
-*Diagram: Per riferimento: n e a sono la stessa cella, a diventa 10 (passaggio per riferimento · memoria durante la chiamata)*
+<img src="img/09-passaggio-riferimento.svg" alt="Per riferimento: n e a sono la stessa cella, a diventa 10" width="760">
 
 Con `&` la funzione non riceve una cella propria: `n` è solo un secondo nome per `a`, quindi ogni assegnamento a `n` cambia `a`.
 
@@ -723,7 +727,7 @@ Ogni parametro ha un **ruolo**, che dipende dalla direzione in cui viaggiano i d
 
 C e C++ **non hanno parole chiave** per dichiarare il ruolo di un parametro. Altri linguaggi le hanno: Ada usa `in`, `out` e `in out`, C# usa `in`, `out` e `ref`. In C e in C++ il ruolo si ottiene scegliendo il **tipo di passaggio**, aggiungendo `const` quando il dato è solo da leggere e, per chiarezza, scrivendolo in un commento.
 
-*Diagram: In entra, out esce, in-out entra ed esce (parametri in, out e in-out · direzione dei dati e sintassi in C e C++)*
+<img src="img/10-in-out-inout.svg" alt="In entra, out esce, in-out entra ed esce" width="760">
 
 **In C** esiste **solo il passaggio per valore**: la funzione riceve sempre una copia. Per i parametri out e in-out si passa allora per valore l'**indirizzo** della variabile, cioè un **puntatore**. La funzione usa `*p` per leggere e scrivere la variabile originale, e il chiamante deve scrivere `&` davanti all'argomento.
 
@@ -842,7 +846,7 @@ int main() {
 
 Confronto con una variabile singola: `void azzeraUno(int x) { x = 0; }` non modifica nulla nel chiamante, mentre `azzera` modifica l'array originale. La differenza non dipende dalla funzione, ma dal fatto che per l'array viene passato l'indirizzo.
 
-*Diagram: Un array passa il suo indirizzo: la funzione modifica le celle originali (array passato a una funzione · indirizzo e dimensione)*
+<img src="img/11-array-indirizzo.svg" alt="Un array passa il suo indirizzo: la funzione modifica le celle originali" width="760">
 
 Dell'array viene copiato solo l'indirizzo del primo elemento: attraverso `v` la funzione raggiunge le celle originali di `a`. La dimensione `n` invece è un normale `int` passato per valore.
 
@@ -1146,7 +1150,7 @@ int main() {
 }
 ```
 
-*Diagram: Copiare un array classico richiede di visitare tutte le n celle (copia di un array classico · visita di tutte le celle)*
+<img src="img/12-copia-array.svg" alt="Copiare un array classico richiede di visitare tutte le n celle" width="760">
 
 La copia può farla anche la funzione stessa, su un array locale. È quello che fa il passaggio per valore con le variabili singole: la funzione lavora su una copia sua.
 
@@ -1384,7 +1388,7 @@ In sintesi: inline **scambia spazio con tempo**. Per una funzione di una riga la
 
 ### 11.6 Schema: il main prima e dopo la compilazione
 
-*Diagram: Ordinaria: una copia, tante chiamate. Inline: tante copie, nessuna chiamata (funzione ordinaria e inline · main prima e dopo la compilazione)*
+<img src="img/13-inline.svg" alt="Ordinaria: una copia, tante chiamate. Inline: tante copie, nessuna chiamata" width="760">
 
 Nel caso A l'eseguibile contiene `quadrato` una volta sola e il `main` la chiama due volte, durante l'esecuzione. Nel caso B le chiamate spariscono: il compilatore scrive direttamente il calcolo nel `main`, una volta per ogni uso. Le istruzioni dell'eseguibile sono scritte in pseudocodice: il vero codice macchina dipende dal processore e dal compilatore.
 
