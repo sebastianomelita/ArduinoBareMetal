@@ -388,9 +388,9 @@ I grandi array vanno dichiarati globali, `static` o, più avanti nel corso, allo
 | Stack | Record di attivazione: parametri, variabili locali, indirizzi di ritorno | Dalla chiamata al `return` |
 | Heap | Memoria allocata con `new` (si studia più avanti) | Finché non viene liberata con `delete` |
 
-*Diagram: Lo stack parte dalla fine della memoria e scende verso l'heap (mappa della memoria · zone principali, stack dalla fine e heap dal basso)*
+*Diagram: Lo stack parte dalla fine della memoria e sale verso l'heap (mappa della memoria · indirizzo 0 in alto, stack che sale dal fondo)*
 
-Le zone si leggono dall’indirizzo 0 in su. In basso ci sono il **codice** e i **dati globali e static**, che hanno una dimensione fissa per tutta l’esecuzione. Sopra c’è l’**heap**, che cresce verso l’alto. Lo **stack** parte dalla fine della memoria e cresce verso il basso, cioè verso gli indirizzi più bassi. In mezzo resta lo **spazio libero**, in cui stack e heap crescono uno verso l’altro. La disposizione esatta e le dimensioni dipendono dal sistema operativo e dal processore.
+Le zone si leggono dall’indirizzo 0, in alto, verso il basso. All’inizio ci sono il **codice** e i **dati globali e static**, che hanno una dimensione fissa per tutta l’esecuzione. Poi viene l’**heap**, che cresce verso gli indirizzi più alti, cioè verso il basso nello schema. Lo **stack** parte dal fondo della memoria e cresce verso gli indirizzi più bassi: nello schema sale, come la pila degli altri disegni della dispensa. In mezzo resta lo **spazio libero**, in cui stack e heap crescono uno verso l’altro. La disposizione esatta e le dimensioni dipendono dal sistema operativo e dal processore.
 
 ### 3.4 Variabili globali
 
