@@ -2,6 +2,10 @@
 
 Indice di tutte le dispense. Ogni titolo apre la dispensa; le voci rientrate sotto di esso portano direttamente alle sue sezioni.
 
+## Funzioni
+
+[Le funzioni in C++](Le funzioni in C++.md.md#s2)
+
 ## Array e shift
 
 - **[Gli shift negli array](dispensa_shift.md)**  
