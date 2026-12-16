@@ -4,7 +4,7 @@ Indice di tutte le dispense. Ogni titolo apre la dispensa; le voci rientrate sot
 
 ## Funzioni
 
-[Le funzioni in C++]("Le funzioni in C++".md.md#s1)
+[Le funzioni in C++]('e funzioni in C++'.md.md#s1)
 
 ## Array e shift
 
